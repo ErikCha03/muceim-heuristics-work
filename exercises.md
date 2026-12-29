@@ -126,7 +126,7 @@
 
 - [x] **Actividad 9 (Diap. 28) — Implementación propia de un BRA de artículo (SR-GCWS-CS)** · 👤 **Compañero A** (`A2`) · ⚖️ `3 pts`
   - [x] Elegir uno de los artículos presentados (Juan et al., 2010/2011 — SR-GCWS-CS).
-  - [x] Implementar versión propia SOLID (`03c/bra-selected-app/src/br_cws_cache.py`: caché de rutas + 2-opt intra-ruta).
+  - [x] Implementar versión completa del artículo (Juan et al., 2010/2011: BR-CWS + caché de rutas + 2-opt intra-ruta + **Geometric Splitting** por sectores polares, gap medio `5.74% -> 1.95%`).
   - [x] Redactar artículo de 3 páginas ([`03c/bra-selected-app/report/paper.pdf`](03c/bra-selected-app/report/paper.pdf)).
 
 ---
@@ -160,7 +160,7 @@
   - [x] *(Opcional 2)* Realizar experimentos computacionales en 5 instancias TSPLIB95 (0,23% gap medio; óptimo exacto en `bayg29`, `berlin52` y `kroA100`).
 
 - [x] **Actividad 13 (Diap. 37) — Tabu Search para el TSP** *(Parte III marcada como opcional en índice)* · 👤 **Compañero A** (`A1`) · ⚖️ `2,5 pts` · [`05/ts-tsp/`](05/ts-tsp/)
-  - [x] Programar en Python un algoritmo de Búsqueda Tabú (TS) basado en aristas + aspiración global (`05/ts-tsp/src/tabu_tsp.py`).
+  - [x] Programar en Python un algoritmo de Búsqueda Tabú (TS) basado en aristas + aspiración global (`3.65%`) y mejora **Adaptive-TS** (LTM frecuencias + Path Relinking, `1.61%`, `0.00%` en `bayg29`).
   - [x] Ejecutar experimentos computacionales con 5 instancias TSPLIB95 y redactar paper ([`05/ts-tsp/report/paper.pdf`](05/ts-tsp/report/paper.pdf)).
   - [x] *(Opcional — vídeo YouTube INFORMS)* Resumen crítico del tutorial de INFORMS sobre Tabu Search por Manuel Laguna (`youtu.be/-k859txmZgI`, sin *Scatter Search*, min. 00:00–65:16) en paper propio de 3 páginas ([`05/ts-tsp/report/informs_ts_summary.pdf`](05/ts-tsp/report/informs_ts_summary.pdf)).
 
@@ -175,7 +175,7 @@
 > Archivo: [06 Recent Applications of BRAs.md](slides-md/06%20Recent%20Applications%20of%20BRAs.md) · Carpeta: [`06/grasp-ils-bra/`](06/grasp-ils-bra/)
 
 - [x] **Actividad 15 (Diap. 40) — GRASP/ILS + BRA sobre artículo reciente** · 👤 **Compañero A** (`A2`) · ⚖️ `3,5 pts`
-  - [x] Desarrollar en Python un algoritmo híbrido **BR-ILS** (*destroy-and-repair* BR + VND + SA, `06/grasp-ils-bra/src/br_ils.py`).
+  - [x] Desarrollar en Python un algoritmo híbrido **BR-ILS** (*destroy-and-repair* BR + VND + SA `1.98%` + mejora **Demon/Credit sin parámetros + RouteCache** `1.77%`).
   - [x] Resolver 7 benchmarks CVRPLIB con estudio de ablación (CWS 5,60% $\rightarrow$ BR-CWS 3,37% $\rightarrow$ BR-ILS 1,98%) y redactar paper ([`06/grasp-ils-bra/report/paper.pdf`](06/grasp-ils-bra/report/paper.pdf)).
   - [ ] **[PENDING]** *(Opcional — presentación, pospuesto)* Preparar presentación en clase explicando el trabajo sobre BRAs.
 
@@ -268,11 +268,11 @@
 - [x] **Actividad 27 (Diap. 42) — GA con DEAP para VRP (`vrp.py`) + Extensión CVRP** · 👤 **Compañero A** (`A3`) · ⚖️ `2 pts` · [`11/ga-vrp-deap/`](11/ga-vrp-deap/)
   - [x] Reproducir `vrp.py` (`11/ga-vrp-deap/src/vrp_deap.py`) con codificación por separadores en `bayg29` ($m=3$, depósito 12).
   - [x] Realizar *fine tuning* (mejora del 9,3% en ruta máxima media y 10,8% en distancia total).
-  - [x] *(Opcional / Slide 42 VRP variant)* Extender el código DEAP a **CVRP con demandas y capacidad** mediante Prins Optimal Split (`11/ga-vrp-deap/src/cvrp_deap.py`) sobre instancias CVRPLIB (`neo.lcc.uma.es`), marcado como *Optional Activity* en [`11/ga-vrp-deap/report/paper.pdf`](11/ga-vrp-deap/report/paper.pdf).
+  - [x] *(Opcional / Slide 42 & 55 CVRP)* Extender el código DEAP a **CVRP con demandas y capacidad** mediante **penalización de Lagrange** (`11.66%`) y mejora **BR-CWS Seeding + reparación + 2-opt** (`2.73%`, supera a CWS en 4/4 instancias CVRPLIB), marcado como *Optional Activity* en [`11/ga-vrp-deap/report/paper.pdf`](11/ga-vrp-deap/report/paper.pdf).
 
 - [x] **Actividad 28 (Diap. 51) — GA sin DEAP para CVRP + Extensión DEAP TOP (Drive Slide 51)** · 👤 **Compañero A** (`A3`) · ⚖️ `2,5 + 2,5 pts`
   - [x] Reproducir `solve-vrp-25.py` sin DEAP (`11/ga-cvrp-custom/src/cvrp_ga.py`), hacer *fine tuning*, probar *crossover rate* y nuevos operadores de cruce (2-Point Repair vs. Order-Split OX vs. Route-Exchange), y redactar paper ([`11/ga-cvrp-custom/report/paper.pdf`](11/ga-cvrp-custom/report/paper.pdf)).
-  - [x] *(Extensión Opcional / Drive Diap. 51)* **"Using DEAP, write a 3-page paper on any TOP, CDP, PFSP, POP, or ARP variant"**: implementado **GA DEAP Elitista + Memético para TOP** ([`11/ga-top-deap/`](11/ga-top-deap/), gap medio 7,45% vs. 20,37% de PJS) con artículo propio de 3 páginas ([`11/ga-top-deap/report/paper.pdf`](11/ga-top-deap/report/paper.pdf)).
+  - [x] *(Extensión Opcional / Drive Diap. 51)* **"Using DEAP, write a 3-page paper on any TOP, CDP, PFSP, POP, or ARP variant"**: implementado **GA DEAP Elitista + LS + mejora BR-PJS Seeding para TOP** ([`11/ga-top-deap/`](11/ga-top-deap/), gap medio `4.26%` vs. `20.37%` de PJS) con artículo propio de 3 páginas ([`11/ga-top-deap/report/paper.pdf`](11/ga-top-deap/report/paper.pdf)).
 
 ---
 

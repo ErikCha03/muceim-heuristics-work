@@ -94,7 +94,7 @@ if ((not is_tabu) or aspiration) and score < best_score:
     best_score, best_move = score, (i, j)
 \end{icsocode}
 
-This mapping explains our empirical finding on \texttt{berlin52}: all four fixed tenures ($\theta \in \{7, 15, 25, 35\}$) plateaued at cost 7,842 (3.98\% gap) because pure short-term memory lacks Pillar~2 frequency penalties, randomized tenures $[\theta_{\min}, \theta_{\max}]$, and Pillar~4 path relinking across elite tours. Furthermore, Laguna's emphasis on $O(|i-j|)$ incremental evaluation in the Linear Ordering Problem mirrors our $O(1)$ 2-opt delta evaluator, which allows 400 full neighborhood scans in 201.5~ms in pure Python.
+This mapping directly guided our enhanced Adaptive-TS implementation in Activity~13: adding Pillar~2 frequency penalties (strictly for $\Delta \ge 0$), randomized tenures $[\theta_{\min}, \theta_{\max}]$, diversified restarts, and Pillar~4 elite Path Relinking broke the 7,842 plateau on \texttt{berlin52} (to 7,808), dropped \texttt{bayg29} to the exact 1,610 optimum (0.00\% gap), and reduced the five-instance TSPLIB95 average gap from 3.65\% down to \textbf{1.61\%}. Furthermore, Laguna's emphasis on $O(|i-j|)$ incremental evaluation in the Linear Ordering Problem mirrors our $O(1)$ 2-opt delta evaluator, which executes 400 full neighborhood scans in $\approx 204$--$370$~ms in pure Python.
 
 \section{Conclusions}
 

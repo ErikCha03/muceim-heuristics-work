@@ -1,4 +1,4 @@
-"""Experiment runner for Activity 27 (11/ga-vrp-deap): DEAP m-VRP reproduction & fine-tuning."""
+"""Experiment runner for Activity 27 (11/ga-vrp-deap): DEAP m-VRP + Optional Lagrange CVRP."""
 
 from __future__ import annotations
 
@@ -54,11 +54,7 @@ def plot_mvrp_routes(
     return save_figure(fig, output_path)
 
 
-def plot_vrp_convergence(
-    base_res,
-    tuned_res,
-    output_path: Path,
-) -> Path:
+def plot_vrp_convergence(base_res, tuned_res, output_path: Path) -> Path:
     configure_plot_style()
     fig, ax = plt.subplots(figsize=(8.4, 4.6))
     for idx, (label, res) in enumerate([("Base DEAP VRP", base_res), ("Fine-Tuned DEAP VRP", tuned_res)]):
@@ -138,9 +134,10 @@ def main() -> None:
             f"mean_max={r['mean_max_dist']:>6.1f} total={r['best_total_dist']:>6.1f} ({r['mean_ms']} ms)"
         )
 
-    # Optional Extension: Capacitated VRP (CVRP) with DEAP + Prins Split on CVRPLIB instances
+    # Optional Extension: CVRP with DEAP + Lagrange Multiplier Penalty (Slide 55)
+    # Comparing Baseline Lagrange Penalty vs. Enhanced Lagrange + BR-CWS Seeding + 2-opt
     cvrp_suite = load_standard_cvrp_suite(["E-n22-k4", "A-n32-k5", "B-n35-k5", "A-n38-k5"])
-    cvrp_cfg = DEAPCVRPConfig(
+    lagrange_base_cfg = DEAPCVRPConfig(
         population_size=260,
         max_generations=280,
         p_crossover=0.90,
@@ -148,15 +145,35 @@ def main() -> None:
         indpb=0.04,
         tournament_size=3,
         hall_of_fame_size=26,
+        lagrange_lambda=120.0,
+        extra_vehicles=2,
+        br_cws_seed_fraction=0.0,
+        polish_two_opt=False,
+    )
+    lagrange_enh_cfg = DEAPCVRPConfig(
+        population_size=260,
+        max_generations=280,
+        p_crossover=0.90,
+        p_mutation=0.25,
+        indpb=0.04,
+        tournament_size=3,
+        hall_of_fame_size=26,
+        lagrange_lambda=120.0,
+        extra_vehicles=2,
+        br_cws_seed_fraction=0.15,
         polish_two_opt=True,
     )
+
     cvrp_rows: list[dict[str, object]] = []
-    print("\nOptional Extension — DEAP CVRP (Prins Split + Elitism) on CVRPLIB:")
+    print("\nOptional Extension — DEAP CVRP (Slide 55 Lagrange Penalty vs. Enhanced BR-CWS Seed + 2-opt):")
     for inst in cvrp_suite:
         cws_res = ClarkeWrightSolver(sampler=DeterministicSampler()).solve(inst)
-        deap_res = DEAPCVRPSolver(cvrp_cfg).solve(inst, rng=np.random.default_rng(42))
+        base_cvrp = DEAPCVRPSolver(lagrange_base_cfg).solve(inst, rng=np.random.default_rng(42))
+        enh_cvrp = DEAPCVRPSolver(lagrange_enh_cfg).solve(inst, rng=np.random.default_rng(42))
+
         cws_gap = cws_res.gap_pct(inst.bks)
-        deap_gap = deap_res.gap_pct(inst.bks)
+        base_gap = base_cvrp.gap_pct(inst.bks)
+        enh_gap = enh_cvrp.gap_pct(inst.bks)
         cvrp_rows.append(
             {
                 "instance": inst.name,
@@ -165,19 +182,29 @@ def main() -> None:
                 "bks": int(inst.bks) if inst.bks is not None else "",
                 "cws_cost": round(cws_res.objective, 2),
                 "cws_gap_pct": round(cws_gap, 2) if cws_gap is not None else "",
-                "deap_cvrp_cost": round(deap_res.objective, 2),
-                "deap_cvrp_routes": len(deap_res.solution.routes),
-                "deap_cvrp_gap_pct": round(deap_gap, 2) if deap_gap is not None else "",
-                "deap_cvrp_ms": round(deap_res.elapsed_ms, 1),
+                "lagrange_cost": round(base_cvrp.objective, 2),
+                "lagrange_gap_pct": round(base_gap, 2) if base_gap is not None else "",
+                "lagrange_raw_feas": base_cvrp.metadata["raw_feasible"],
+                "enhanced_cost": round(enh_cvrp.objective, 2),
+                "enhanced_routes": len(enh_cvrp.solution.routes),
+                "enhanced_gap_pct": round(enh_gap, 2) if enh_gap is not None else "",
+                "enhanced_ms": round(enh_cvrp.elapsed_ms, 1),
             }
         )
         print(
             f"{inst.name:<10} BKS={inst.bks:<5} CWS={cws_res.objective:>7.2f} ({cws_gap:>5.2f}%) "
-            f"DEAP-CVRP={deap_res.objective:>7.2f} ({deap_gap:>5.2f}%, k={len(deap_res.solution.routes)}, {deap_res.elapsed_ms:.0f} ms)"
+            f"Lagrange={base_cvrp.objective:>7.2f} ({base_gap:>5.2f}%, raw_feas={base_cvrp.metadata['raw_feasible']}) "
+            f"Enhanced={enh_cvrp.objective:>7.2f} ({enh_gap:>5.2f}%, k={len(enh_cvrp.solution.routes)}, {enh_cvrp.elapsed_ms:.0f} ms)"
         )
         if inst.name == "A-n32-k5":
-            plot_cvrp_solution(inst, deap_res.solution, EXERCISE_DIR / "figures" / "cvrp_deap_A-n32-k5.png")
+            plot_cvrp_solution(inst, enh_cvrp.solution, EXERCISE_DIR / "figures" / "cvrp_deap_A-n32-k5.png")
+
     save_rows_csv(EXERCISE_DIR / "results" / "cvrp_deap_optional.csv", cvrp_rows)
+    print(
+        f"Mean Gaps -> CWS: {np.mean([float(r['cws_gap_pct']) for r in cvrp_rows]):.2f}% | "
+        f"Lagrange: {np.mean([float(r['lagrange_gap_pct']) for r in cvrp_rows]):.2f}% | "
+        f"Enhanced Lagrange+Seed+2opt: {np.mean([float(r['enhanced_gap_pct']) for r in cvrp_rows]):.2f}%"
+    )
 
 
 if __name__ == "__main__":

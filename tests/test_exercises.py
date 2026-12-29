@@ -54,10 +54,14 @@ def test_block_a1_tsp_solvers() -> None:
     ils_res = m_ils.ILSTSPSolver(iterations=10, local_search=TwoOptLocalSearch()).solve(bayg29, rng=rng)
     bayg29.validate_tour(ils_res.solution.tour)
 
-    # 05/ts-tsp
+    # 05/ts-tsp (Baseline STM + Enhanced Adaptive LTM + Path Relinking)
     m_ts = _load_module("05/ts-tsp/src/tabu_tsp.py", "tabu_tsp_mod", PROJECT_ROOT / "05/ts-tsp")
     ts_res = m_ts.TabuSearchTSPSolver(iterations=30, tabu_tenure=7).solve(bayg29)
     bayg29.validate_tour(ts_res.solution.tour)
+    ats_res = m_ts.AdaptiveTabuSearchTSPSolver(iterations=30, tenure_min=5, tenure_max=10, stagnation_limit=12).solve(
+        bayg29, rng=rng
+    )
+    bayg29.validate_tour(ats_res.solution.tour)
 
 
 def test_block_a2_vrp_bra_solvers() -> None:
@@ -66,12 +70,14 @@ def test_block_a2_vrp_bra_solvers() -> None:
     )[0]
     rng = np.random.default_rng(9)
 
-    # 03c/bra-selected-app
+    # 03c/bra-selected-app (Cache-only + Full SR-GCWS-CS with Geometric Splitting)
     m_cache = _load_module("03c/bra-selected-app/src/br_cws_cache.py", "br_cws_cache_mod", PROJECT_ROOT / "03c/bra-selected-app")
-    c_res = m_cache.CachedBRCWSSolver(iterations=15).solve(inst, rng=rng)
+    c_res = m_cache.CachedBRCWSSolver(iterations=15, use_splitting=False).solve(inst, rng=rng)
     c_res.solution.validate(inst)
+    cs_res = m_cache.CachedBRCWSSolver(iterations=16, use_splitting=True).solve(inst, rng=rng)
+    cs_res.solution.validate(inst)
 
-    # 06/grasp-ils-bra
+    # 06/grasp-ils-bra (SA baseline + Demon/Credit with RouteCache)
     # Ensure src points to 06/grasp-ils-bra cleanly
     sys.modules.pop("src", None)
     sys.modules.pop("src.local_search", None)
@@ -80,6 +86,10 @@ def test_block_a2_vrp_bra_solvers() -> None:
     m_brils = _load_module("06/grasp-ils-bra/src/br_ils.py", "br_ils_mod", ex6)
     ils_res = m_brils.BRILSCVRPSolver(iterations=5).solve(inst, rng=rng)
     ils_res.solution.validate(inst)
+    demon_res = m_brils.BRILSCVRPSolver(
+        iterations=5, acceptance=m_brils.DemonCreditAcceptance(), use_route_cache=True
+    ).solve(inst, rng=rng)
+    demon_res.solution.validate(inst)
     sys.path.remove(str(ex6))
 
 
@@ -143,17 +153,21 @@ def test_optional_programming_extensions() -> None:
     res_g.solution.validate(top_inst)
     res_brg.solution.validate(top_inst)
 
-    # Optional Act. 27: DEAP CVRP with Prins Split
+    # Optional Act. 27: DEAP CVRP with Lagrange Multiplier Penalty (Slide 55) + BR-CWS Seeding
     cvrp = load_standard_cvrp_suite(
         ["E-n22-k4"], rounded_dist=False, data_dir=FIXTURES / "vrp", auto_fetch=False
     )[0]
     m_cvrp_deap = _load_module("11/ga-vrp-deap/src/cvrp_deap.py", "cvrp_deap_mod", PROJECT_ROOT / "11/ga-vrp-deap")
-    cfg_cvrp = m_cvrp_deap.DEAPCVRPConfig(population_size=30, max_generations=10, hall_of_fame_size=3)
+    cfg_cvrp = m_cvrp_deap.DEAPCVRPConfig(
+        population_size=30, max_generations=10, hall_of_fame_size=3, br_cws_seed_fraction=0.15
+    )
     res_cvrp = m_cvrp_deap.DEAPCVRPSolver(cfg_cvrp).solve(cvrp, rng=rng)
     res_cvrp.solution.validate(cvrp)
 
-    # Optional / Drive Slide 51 Act. 28: DEAP GA for TOP
+    # Optional / Slide 51 Act. 28: DEAP GA for TOP (pure + BR-PJS seeded)
     m_top_deap = _load_module("11/ga-top-deap/src/top_deap.py", "top_deap_mod", PROJECT_ROOT / "11/ga-top-deap")
-    cfg_top = m_top_deap.DEAPTOPConfig(population_size=30, max_generations=10, hall_of_fame_size=3)
+    cfg_top = m_top_deap.DEAPTOPConfig(
+        population_size=30, max_generations=10, hall_of_fame_size=3, br_pjs_seed_fraction=0.15
+    )
     res_top = m_top_deap.DEAPTOPSolver(cfg_top).solve(top_inst, rng=rng)
     res_top.solution.validate(top_inst)

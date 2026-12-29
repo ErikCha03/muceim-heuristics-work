@@ -1,5 +1,5 @@
 instance,algorithm,objective,bks,gap_pct,elapsed_ms,seed,notes
-berlin52,"TabuSearch(tenure=7, iters=500)",7842.0,7542.0,3.978,251.45,,
-berlin52,"TabuSearch(tenure=15, iters=500)",7842.0,7542.0,3.978,249.301,,
-berlin52,"TabuSearch(tenure=25, iters=500)",7842.0,7542.0,3.978,255.982,,
-berlin52,"TabuSearch(tenure=35, iters=500)",7842.0,7542.0,3.978,253.733,,
+berlin52,"TabuSearch-STM(tenure=7, iters=500)",7842.0,7542.0,3.978,253.398,,
+berlin52,"TabuSearch-STM(tenure=15, iters=500)",7842.0,7542.0,3.978,251.396,,
+berlin52,"TabuSearch-STM(tenure=25, iters=500)",7842.0,7542.0,3.978,250.996,,
+berlin52,"TabuSearch-STM(tenure=35, iters=500)",7842.0,7542.0,3.978,252.277,,

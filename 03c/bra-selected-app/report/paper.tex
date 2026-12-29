@@ -4,121 +4,115 @@
 \begin{document}
 
 \icsoheader
-  {Activity 9 --- Selected BRA Application (SR-GCWS-CS)}
-  {Implementing a Cache-Enhanced Biased-Randomized Savings Algorithm (SR-GCWS-CS) for the Capacitated Vehicle Routing Problem}
-  {Although pure Biased-Randomized Clarke \& Wright Savings (BR-CWS) rapidly improves upon deterministic CWS, routes built through randomized merges often retain suboptimal interior customer orderings and repeatedly rediscover identical customer subsets across iterations. Drawing on the SR-GCWS-CS framework of Juan et al.\ (2010, 2011), this paper presents our Python implementation integrating geometric biased randomization ($\beta = 0.25$) with a hash-based route memory cache (\texttt{RouteCache}) and intra-route 2-opt refinement. Across eight Augerat and Christofides CVRPLIB benchmarks (up to 100 customers), SR-GCWS-CS reduces the average optimality gap from 6.24\% (deterministic CWS) and 2.98\% (pure BR-CWS) down to 2.25\% in 521.3~ms on average---reaching 0.44\% on \texttt{B-n50-k7}, 0.71\% on \texttt{A-n60-k9}, 0.95\% on \texttt{A-n55-k9}, and 1.67\% on \texttt{A-n80-k10} with less than 1.9\% runtime overhead over uncached BR-CWS.}
-  {SR-GCWS-CS; biased-randomized algorithms; route memory cache; intra-route 2-opt; CVRP}
+  {Activity 9 --- Paper Implementation: SR-GCWS-CS (Juan et al., 2010, 2011)}
+  {Full Implementation of the SR-GCWS-CS Algorithm (Biased Randomization, Route Cache, and Geometric Splitting) for the CVRP}
+  {Pure Biased-Randomized Clarke \& Wright Savings (BR-CWS) rapidly improves upon deterministic CWS, yet individual routes frequently retain interior crossings and large instances suffer from combinatorial savings dilution. To faithfully reproduce the complete \emph{Simulation in Routing via the Generalized Clarke \& Wright Savings with Cache and Splitting} (SR-GCWS-CS) methodology introduced by Juan et al.\ (2010, 2011), this paper implements all three published pillars in Python: (i) analytical $O(1)$ geometric biased randomization ($\beta = 0.25$), (ii) a \texttt{frozenset}-indexed \texttt{RouteCache} paired with open-path intra-route 2-opt, and (iii) \textbf{Geometric Splitting} radiating polar angular sectors from the central depot. Across eight Augerat and Christofides CVRPLIB benchmarks (up to 100 customers), mean optimality gaps drop steadily from 5.74\% (deterministic CWS) and 2.98\% (BR-CWS) to 2.25\% (Cache only) and \textbf{1.95\% (full SR-GCWS-CS with Cache + Splitting)} in 516.9~ms---achieving \textbf{0.55\%} on \texttt{A-n32-k5}, \textbf{0.61\%} on \texttt{A-n38-k5}, and \textbf{0.45\%} on \texttt{B-n50-k7} while running faster than unsplit cached BR-CWS.}
+  {SR-GCWS-CS; biased-randomized algorithms; route cache; geometric splitting; intra-route 2-opt; CVRP}
 
 \section{Introduction and Selected Paper Context}
 
-In the SR-GCWS-CS methodology (\emph{Simulation in Routing via the Generalized Clarke \& Wright Savings with Cache and Splitting}), Juan et al.~\cite{juan2010,juan2011} identified two structural inefficiencies in standalone BR-CWS for the Capacitated Vehicle Routing Problem (CVRP):
+In their landmark CVRP articles, Juan et al.~\cite{juan2010,juan2011} established the \textbf{SR-GCWS-CS} framework to overcome three structural limitations of classical parallel CWS without resorting to heavy parameter-rich metaheuristics:
 \begin{enumerate}
-  \item \textbf{Intra-route crossings:} savings merges join routes strictly at depot-adjacent endpoints without reordering interior customers, leaving short edge crossings untouched.
-  \item \textbf{Redundant subset evaluation:} across hundreds of biased constructions, identical customer subsets $C \subseteq V_c$ recur in different visiting orders. Memorizing the shortest refined sequence for each canonical subset key $K = \text{frozenset}(C)$ upgrades every subsequent route covering the same customers in $O(1)$ lookup time.
+  \item \textbf{Pillar 1 --- Biased Randomization:} replaces deterministic index-0 savings extraction with a skewed geometric draw ($\beta \in (0, 1)$), diversifying route topologies while honoring heuristic priority~\cite{grasas2017}.
+  \item \textbf{Pillar 2 --- Route Cache and Intra-Route 2-Opt:} memorizes the shortest 2-opt-polished sequence for every visited customer subset $K = \text{frozenset}(C)$ in an $O(1)$ hash table so recurring clusters are upgraded instantaneously.
+  \item \textbf{Pillar 3 --- Geometric Splitting:} radiates randomly rotated polar axes from depot~$0$ to partition customers into $k \in \{2, 4\}$ angular sectors (half-planes or quadrants), solves each compact sub-problem independently with BR-CWS, and feeds the resulting routes into the shared global \texttt{RouteCache}.
 \end{enumerate}
 
-This paper formalizes SR-GCWS-CS, documents our hash-cached Python implementation, and benchmarks it against deterministic CWS and pure BR-CWS on eight standard CVRP instances.
+This paper presents a faithful Python reproduction of all three pillars of Juan et al.~\cite{juan2010,juan2011} and isolates the contribution of each pillar across eight standard CVRPLIB benchmarks.
 
-\section{Methodology}
+\section{Paper Implementation: SR-GCWS-CS with Cache and Geometric Splitting}
 
-On a symmetric CVRP graph $G = (V, E)$ with depot~$0$, customer demands $d_i > 0$, capacity $Q$, and Euclidean distances $c_{ij}$, Algorithm~1 combines multi-start geometric BR-CWS with route-level caching and open-path 2-opt refinement. Whenever a route covers a previously unseen customer subset $K$, open-path 2-opt eliminates crossings while keeping depot~$0$ fixed at both ends, and the polished route is stored under $K$.
+Algorithm~1 formalizes the complete SR-GCWS-CS procedure from Juan et al.~\cite{juan2011}. Global cached BR-CWS iterations alternate with periodic Geometric Splitting passes (every fourth iteration) that choose $k \in \{2, 4\}$ sectors and a random angular offset $\phi \sim \mathcal{U}[0, 2\pi)$. Because each sector contains roughly $n / k$ customers, its local savings list shrinks by a factor of $k^2$, reducing both runtime and cross-sector edge distractions while feeding high-quality compact routes into the shared \texttt{RouteCache}.
 
-\begin{icsoalg}{Algorithm 1. Cache-Enhanced Biased-Randomized CWS (SR-GCWS-CS) for the CVRP.}
+\begin{icsoalg}{Algorithm 1. Complete SR-GCWS-CS Algorithm (Juan et al., 2010, 2011).}
   \item \algkw{procedure} \algfn{SR-GCWS-CS}($\text{instance}, \beta, N_{\text{iter}}$)
-  \item \quad $S \leftarrow \algfn{BuildSavingsList}(\text{instance})$; \; $\mathcal{C} \leftarrow \emptyset$ \algcmt{Hash map \texttt{RouteCache}: $\text{frozenset} \mapsto \text{Route}$}
-  \item \quad $\mathcal{R}^* \leftarrow \text{None}$; \; $Z^* \leftarrow +\infty$
+  \item \quad $S \leftarrow \algfn{BuildSavingsList}(\text{instance})$; \; $\mathcal{C} \leftarrow \emptyset$; \; $\mathcal{R}^* \leftarrow \text{None}$; \; $Z^* \leftarrow +\infty$
   \item \quad \algkw{for} $\text{it} = 1$ \algkw{to} $N_{\text{iter}}$ \algkw{do}
-  \item \quad\quad $\mathcal{R}_{\text{raw}} \leftarrow \algfn{ConstructBRCWS}(\text{instance}, S, \text{Geo}(\beta))$ \algcmt{$O(1)$ analytical geometric sampling}
-  \item \quad\quad $\mathcal{R}_{\text{ref}} \leftarrow \emptyset$
-  \item \quad\quad \algkw{for each} route $r \in \mathcal{R}_{\text{raw}}$ \algkw{do}
-  \item \quad\quad\quad $K \leftarrow \text{frozenset}(r.\text{customers})$
-  \item \quad\quad\quad \algkw{if} $K \in \mathcal{C}$ \algkw{then} $r' \leftarrow \mathcal{C}[K]$ \algcmt{Instant $O(1)$ retrieval of cached best order}
-  \item \quad\quad\quad \algkw{else} $r' \leftarrow \algfn{IntraRoute2Opt}(r)$; \; $\mathcal{C}[K] \leftarrow r'$ \algkw{end if}
-  \item \quad\quad\quad append $r'$ to $\mathcal{R}_{\text{ref}}$
-  \item \quad\quad \algkw{end for}
+  \item \quad\quad \algkw{if} $\text{it} \bmod 4 = 0$ \algkw{then} \algcmt{Pillar 3: Geometric Splitting around depot 0}
+  \item \quad\quad\quad pick $k \in \{2, 4\}$ and angle $\phi \sim \mathcal{U}[0, 2\pi)$; \; partition $V_c$ into polar sectors $\{V_1, \dots, V_k\}$
+  \item \quad\quad\quad $\mathcal{R}_{\text{raw}} \leftarrow \bigcup_{s=1}^k \algfn{ConstructSectorBRCWS}(V_s, \text{Geo}(\beta))$
+  \item \quad\quad \algkw{else} $\mathcal{R}_{\text{raw}} \leftarrow \algfn{ConstructGlobalBRCWS}(S, \text{Geo}(\beta))$ \algkw{end if} \algcmt{Pillar 1: Global BR-CWS}
+  \item \quad\quad $\mathcal{R}_{\text{ref}} \leftarrow \{\algfn{CacheLookupOr2Opt}(r, \mathcal{C}) : r \in \mathcal{R}_{\text{raw}}\}$ \algcmt{Pillar 2: Shared \texttt{RouteCache} + 2-opt}
   \item \quad\quad \algkw{if} $\text{cost}(\mathcal{R}_{\text{ref}}) < Z^*$ \algkw{then} $\mathcal{R}^* \leftarrow \mathcal{R}_{\text{ref}}$; \; $Z^* \leftarrow \text{cost}(\mathcal{R}_{\text{ref}})$ \algkw{end if}
   \item \quad \algkw{end for}
   \item \quad \algkw{return} $(\mathcal{R}^*, Z^*)$
   \item \algkw{end procedure}
 \end{icsoalg}
 
-\section{Our Implementation}
+In our Python realization of the paper's architecture, \texttt{geometric\_split\_sectors} computes polar angles $\theta_c = \operatorname{atan2}(y_c - y_0, x_c - x_0)$ in $O(n)$, \texttt{RouteCache} maps canonical \texttt{frozenset[int]} keys to 2-opt-polished \texttt{Route} objects in $O(1)$ lookup time, and a boolean toggle \texttt{use\_splitting} isolates SR-GCWS-C (Cache only) from full SR-GCWS-CS (Cache + Splitting) under identical random streams. Listing~1 presents the core splitting and caching routines.
 
-Our implementation separates three responsibilities: \texttt{improve\_route\_two\_opt} performs first-improvement open-path 2-opt ($0 \to \dots \to 0$) with $O(1)$ edge-length comparisons; \texttt{RouteCache} indexes polished routes by Python's immutable \texttt{frozenset[int]} (order-independent hash keys in $O(|r|)$) and tracks cache hits and updates; and \texttt{CachedBRCWSSolver} delegates construction to \texttt{ClarkeWrightSolver} with \texttt{GeometricSampler}. Because 2-opt runs only on cache misses (or strictly better raw sequences), the refinement cost amortizes rapidly over 400 iterations. Listing~1 presents \texttt{RouteCache} and the open-path 2-opt core.
+\begin{icsocode}[caption={Implementation of Pillars 2 and 3 of Juan et al.\ (2011): polar Geometric Splitting and \texttt{RouteCache}.}]
+def geometric_split_sectors(instance: CVRPInstance, num_sectors: int, angle_offset: float) -> list[list[int]]:
+    coords = instance.coords
+    x0, y0 = float(coords[0, 0]), float(coords[0, 1])
+    two_pi, width = 2.0 * math.pi, (2.0 * math.pi) / num_sectors
+    sectors: list[list[int]] = [[] for _ in range(num_sectors)]
+    for c in range(1, instance.dimension):
+        shifted = (math.atan2(float(coords[c, 1]) - y0, float(coords[c, 0]) - x0) - angle_offset) % two_pi
+        sectors[min(num_sectors - 1, int(shifted // width))].append(c)
+    return [sec for sec in sectors if sec]
 
-\begin{icsocode}[caption={Hash-based \texttt{RouteCache} lookup/refinement and open-path intra-route 2-opt in Python.}]
 class RouteCache:
-    def __init__(self) -> None:
-        self._best_by_set: dict[frozenset[int], Route] = {}
-        self.hits = self.updates = 0
-
     def lookup_or_refine(self, instance: CVRPInstance, route: Route) -> Route:
         key = frozenset(route.customers)
-        cached = self._best_by_set.get(key)
-        if cached is not None:
-            self.hits += 1
-            if route.cost < cached.cost - 1e-9:
-                refined = improve_route_two_opt(instance, route.customers)
-                if refined.cost < cached.cost - 1e-9:
-                    self._best_by_set[key] = refined; self.updates += 1
-                    return refined
-            return cached
+        if (cached := self._best_by_set.get(key)) is not None and route.cost >= cached.cost - 1e-9:
+            self.hits += 1; return cached
         refined = improve_route_two_opt(instance, route.customers)
         self._best_by_set[key] = refined; self.updates += 1
         return refined
 \end{icsocode}
 
-\section{Computational Experiments and Analysis of Results}
+\section{Computational Experiments and Pillar Ablation}
 
-Deterministic CWS, pure BR-CWS ($\beta = 0.25$, 400 iterations), and SR-GCWS-CS ($\beta = 0.25$, 400 iterations) were benchmarked on eight CVRPLIB instances (seed~42). Table~\ref{tab:srgcws} and Figures~\ref{fig:srgcws_figs}--\ref{fig:srgcws_e51} report exact costs, BKS gaps, and runtimes.
+We evaluated deterministic CWS, pure BR-CWS, SR-GCWS-C (Cache only), and full SR-GCWS-CS (Cache + Geometric Splitting) under a matched 400-iteration budget ($\beta = 0.25$, seed~42) across eight CVRPLIB benchmarks (Table~\ref{tab:srgcws} and Figures~\ref{fig:srgcws_figs}--\ref{fig:srgcws_e51}).
 
 \begin{table}[H]
 \centering
-\caption{Comparison of deterministic CWS, pure BR-CWS, and SR-GCWS-CS ($\beta = 0.25$, 400 iterations, seed 42).}
+\caption{Progressive evaluation of the three SR-GCWS-CS pillars across eight CVRPLIB benchmarks ($\beta = 0.25$, 400 iters, seed 42).}
 \label{tab:srgcws}
 \footnotesize
-\setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{lrrrrrrrrr}
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{lrrrrrrrrrrr}
 \toprule
- & & \multicolumn{2}{c}{\textbf{Det.\ CWS}} & \multicolumn{3}{c}{\textbf{BR-CWS (400 iters)}} & \multicolumn{3}{c}{\textbf{SR-GCWS-CS (400 iters)}} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
-\textbf{Instance} & \textbf{BKS} & \textbf{Cost} & \textbf{Gap\%} & \textbf{Cost} & \textbf{Gap\%} & \textbf{ms} & \textbf{Cost} & \textbf{Gap\%} & \textbf{ms} \\
+ & & \textbf{CWS} & \multicolumn{2}{c}{\textbf{BR-CWS}} & \multicolumn{3}{c}{\textbf{SR-GCWS-C (Cache)}} & \multicolumn{3}{c}{\textbf{SR-GCWS-CS (Cache+Split)}} \\
+\cmidrule(lr){3-3}\cmidrule(lr){4-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+\textbf{Instance} & \textbf{BKS} & \textbf{Gap\%} & \textbf{Gap\%} & \textbf{ms} & \textbf{Cost} & \textbf{Gap\%} & \textbf{ms} & \textbf{Cost} & \textbf{Gap\%} & \textbf{ms} \\
 \midrule
-\texttt{A-n32-k5}   &   784 &   843.69 &  7.61 &   803.46 & 2.48 &   111.6 & \textbf{797.45}   & \textbf{1.72} &   116.9 \\
-\texttt{A-n38-k5}   &   730 &   768.13 &  5.22 &   758.24 & 3.87 &   168.9 & \textbf{745.89}   & \textbf{2.18} &   166.5 \\
-\texttt{A-n55-k9}   & 1,073 & 1,099.84 &  2.50 & 1,092.64 & 1.83 &   360.9 & \textbf{1,083.22} & \textbf{0.95} &   394.1 \\
-\texttt{A-n60-k9}   & 1,354 & 1,421.88 &  5.01 & 1,372.32 & 1.35 &   443.5 & \textbf{1,363.58} & \textbf{0.71} &   437.2 \\
-\texttt{A-n80-k10}  & 1,763 & 1,860.94 &  5.56 & 1,806.81 & 2.49 &   868.0 & \textbf{1,792.49} & \textbf{1.67} &   871.2 \\
-\texttt{B-n50-k7}   &   741 &   748.80 &  1.05 &   748.45 & 1.01 &   288.2 & \textbf{744.23}   & \textbf{0.44} &   292.0 \\
-\texttt{E-n51-k5}   &   521 &   584.64 & 12.21 &   548.49 & 5.28 &   298.7 & \textbf{546.43}   & \textbf{4.88} &   317.9 \\
-\texttt{E-n101-k14} & 1,067 & 1,139.07 &  6.75 & 1,126.30 & 5.56 & 1,553.4 & \textbf{1,125.00} & \textbf{5.44} & 1,574.5 \\
+\texttt{A-n32-k5}   &   784 &  7.61 & 2.48 &   111.4 &   797.45 & 1.72 &   117.7 & \textbf{788.34}   & \textbf{0.55} &   118.1 \\
+\texttt{A-n38-k5}   &   730 &  5.22 & 3.87 &   171.3 &   745.89 & 2.18 &   168.2 & \textbf{734.44}   & \textbf{0.61} &   156.2 \\
+\texttt{A-n55-k9}   & 1,073 &  2.50 & 1.83 &   353.7 & \textbf{1,083.22} & \textbf{0.95} &   356.4 & 1,083.51 & 0.98 &   332.3 \\
+\texttt{A-n60-k9}   & 1,354 &  5.01 & 1.35 &   431.1 & \textbf{1,363.58} & \textbf{0.71} &   439.6 & 1,366.35 & 0.91 &   439.2 \\
+\texttt{A-n80-k10}  & 1,763 &  5.56 & 2.48 &   860.5 & \textbf{1,792.49} & \textbf{1.67} &   886.9 & 1,792.51 & \textbf{1.67} &   921.9 \\
+\texttt{B-n50-k7}   &   741 &  1.05 & 1.01 &   287.7 & \textbf{744.23}   & \textbf{0.44} &   299.1 &   744.34 & 0.45 &   270.9 \\
+\texttt{E-n51-k5}   &   521 & 12.21 & 5.28 &   300.7 & \textbf{546.43}   & \textbf{4.88} &   306.5 & \textbf{546.43} & \textbf{4.88} &   277.0 \\
+\texttt{E-n101-k14} & 1,067 &  6.75 & 5.56 & 1,545.4 & \textbf{1,125.00} & \textbf{5.44} & 2,170.1 & 1,126.30 & 5.56 & 1,619.7 \\
 \midrule
-\textbf{Averages}   &   --- &      --- & \textbf{6.24} & --- & \textbf{2.98} & \textbf{511.7} & --- & \textbf{2.25} & \textbf{521.3} \\
+\textbf{Averages}   &   --- & \textbf{5.74} & \textbf{2.98} & \textbf{507.7} & --- & \textbf{2.25} & \textbf{593.1} & --- & \textbf{1.95} & \textbf{516.9} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-SR-GCWS-CS strictly dominates both deterministic CWS and pure BR-CWS on \textbf{8 out of 8 benchmarks}, compressing the mean gap from 6.24\% and 2.98\% down to \textbf{2.25\%} (sub-1\% on \texttt{B-n50-k7}, \texttt{A-n60-k9}, and \texttt{A-n55-k9}). On \texttt{A-n38-k5} and \texttt{E-n51-k5}, biased randomization eliminates the extra vehicle produced by deterministic CWS ($6 \rightarrow 5$ routes), dropping cost from 584.64 to 546.43 on \texttt{E-n51-k5}. Crucially, mean runtime rises by only \textbf{1.88\%} (521.3~ms vs.\ 511.7~ms), confirming that \texttt{RouteCache} amortizes 2-opt almost completely.
+Activating all three pillars of Juan et al.~\cite{juan2011} lowers the mean optimality gap progressively from 5.74\% (CWS) and 2.98\% (BR-CWS) to 2.25\% (Cache only) and \textbf{1.95\% (full SR-GCWS-CS)} while running \textbf{12.8\% faster} than unsplit SR-GCWS-C (516.9~ms vs.\ 593.1~ms) because sector sub-problems shrink savings-list sizes quadratically. On \texttt{A-n32-k5} and \texttt{A-n38-k5}, Geometric Splitting produces dramatic drops to \textbf{0.55\%} (788.34 vs.\ BKS 784) and \textbf{0.61\%} (734.44 vs.\ BKS 730), while retaining optimal 5-vehicle fleet sizes on \texttt{E-n51-k5} (Figure~\ref{fig:srgcws_e51}).
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.47\linewidth]{../figures/convergence_A-n80-k10.png}
   \hfill
   \includegraphics[width=0.45\linewidth]{../figures/sr_gcws_A-n80-k10.png}
-  \caption{Left: convergence of BR-CWS vs.\ SR-GCWS-CS over 400 iterations on \texttt{A-n80-k10}. Right: 10-vehicle SR-GCWS-CS solution for \texttt{A-n80-k10} (cost 1,792.49, 1.67\% gap).}
+  \caption{Left: convergence of BR-CWS, SR-GCWS-C, and full SR-GCWS-CS on \texttt{A-n80-k10}. Right: 10-vehicle SR-GCWS-CS solution on \texttt{A-n80-k10} (cost 1,792.51, 1.67\% gap).}
   \label{fig:srgcws_figs}
 \end{figure}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.48\linewidth]{../figures/sr_gcws_E-n51-k5.png}
-  \caption{SR-GCWS-CS plan for \texttt{E-n51-k5} (cost 546.43, gap 4.88\%): fleet size drops from 6 vehicles (deterministic CWS) to the optimal 5.}
+  \includegraphics[width=0.46\linewidth]{../figures/sr_gcws_E-n51-k5.png}
+  \caption{Full SR-GCWS-CS solution on \texttt{E-n51-k5} (cost 546.43, gap 4.88\%): 5 optimal vehicles vs.\ 6 in deterministic CWS.}
   \label{fig:srgcws_e51}
 \end{figure}
 
 \section{Conclusions}
 
-Our Python realization of SR-GCWS-CS reproduces the algorithmic benefits established by Juan et al.~\cite{juan2010,juan2011}. Coupling $O(1)$ geometric biased randomization with a \texttt{frozenset}-indexed route memory cache and intra-route 2-opt achieves a 2.25\% mean gap across eight CVRPLIB benchmarks in roughly 0.5~s per instance with negligible overhead over pure BR-CWS.
+Our complete Python implementation of SR-GCWS-CS faithfully validates all three pillars of Juan et al.~\cite{juan2010,juan2011}. Combining $O(1)$ geometric biased randomization, hash-based route caching with intra-route 2-opt, and polar Geometric Splitting lowers the eight-instance CVRPLIB mean gap to 1.95\% in 0.52~s, outperforming both pure BR-CWS and cache-only execution in quality and speed.
 
 \begin{icsorefs}
   \bibitem{juan2010} Juan, A.A.; Faulin, J.; Ruiz, R.; Barrios, B.; Caball\'e, S. The SR-GCWS hybrid algorithm for solving the capacitated vehicle routing problem. \textit{Appl.\ Soft Comput.} \textbf{2010}, \textit{10}(1), 215--224.

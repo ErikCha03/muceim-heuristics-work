@@ -1,4 +1,4 @@
-"""Experiment runner for Activity 9 (03c/bra-selected-app): SR-GCWS-CS for CVRP."""
+"""Experiment runner for Activity 9 (03c/bra-selected-app): Full SR-GCWS-CS (Cache + Geometric Splitting)."""
 
 from __future__ import annotations
 
@@ -29,31 +29,32 @@ def main() -> None:
     suite = load_standard_cvrp_suite(target_names, rounded_dist=False)
 
     solvers = [
-        ClarkeWrightSolver(sampler=DeterministicSampler(), iterations=1),
-        ClarkeWrightSolver(sampler=GeometricSampler(beta=0.25), iterations=400),
-        CachedBRCWSSolver(sampler=GeometricSampler(beta=0.25), iterations=400),
+        ("Det. CWS", ClarkeWrightSolver(sampler=DeterministicSampler(), iterations=1)),
+        ("BR-CWS (400 it.)", ClarkeWrightSolver(sampler=GeometricSampler(beta=0.25), iterations=400)),
+        ("SR-GCWS-C (Cache)", CachedBRCWSSolver(sampler=GeometricSampler(beta=0.25), iterations=400, use_splitting=False)),
+        ("SR-GCWS-CS (Cache+Split)", CachedBRCWSSolver(sampler=GeometricSampler(beta=0.25), iterations=400, use_splitting=True)),
     ]
 
     rows: list[BenchmarkRow] = []
     for inst in suite:
         curves: dict[str, tuple[tuple[int, float], ...]] = {}
-        for solver in solvers:
+        for label, solver in solvers:
             res = solver.solve(inst, rng=np.random.default_rng(42))
             rows.append(
                 BenchmarkRow(
                     instance=inst.name,
-                    algorithm=solver.name,
+                    algorithm=label,
                     objective=res.objective,
                     bks=inst.bks,
                     gap_pct=res.gap_pct(inst.bks),
                     elapsed_ms=res.elapsed_ms,
                     seed=42,
-                    notes=f"routes={res.solution.num_routes}",
+                    notes=f"routes={res.solution.num_routes};hits={res.metadata.get('cache_hits', 0)}",
                 )
             )
-            if res.history:
-                curves[solver.name] = res.history
-            if inst.name in ("A-n80-k10", "E-n51-k5") and isinstance(solver, CachedBRCWSSolver):
+            if res.history and label != "Det. CWS":
+                curves[label] = res.history
+            if inst.name in ("A-n80-k10", "E-n51-k5") and label == "SR-GCWS-CS (Cache+Split)":
                 plot_cvrp_solution(
                     inst,
                     res.solution,
@@ -63,14 +64,19 @@ def main() -> None:
             plot_convergence(
                 curves,
                 EXERCISE_DIR / "figures" / "convergence_A-n80-k10.png",
-                title="BR-CWS vs. SR-GCWS-CS Convergence on A-n80-k10",
+                title="BR-CWS vs. SR-GCWS-C vs. SR-GCWS-CS Convergence on A-n80-k10",
                 bks=inst.bks,
                 ylabel="Total Route Cost",
             )
 
     save_rows_csv(EXERCISE_DIR / "results" / "sr_gcws_benchmark.csv", [r.to_dict() for r in rows])
+    for label, _ in solvers:
+        sub = [r for r in rows if r.algorithm == label]
+        mean_gap = float(np.mean([r.gap_pct for r in sub if r.gap_pct is not None]))
+        mean_ms = float(np.mean([r.elapsed_ms for r in sub]))
+        print(f"{label:<28} mean_gap={mean_gap:>5.2f}% mean_ms={mean_ms:>6.1f}")
     for r in rows:
-        print(f"{r.instance:<11} {r.algorithm:<44} cost={r.objective:>8.2f} gap={r.gap_pct:>6.2f}% ({r.elapsed_ms:.1f} ms)")
+        print(f"{r.instance:<11} {r.algorithm:<28} cost={r.objective:>8.2f} gap={r.gap_pct:>6.2f}% ({r.elapsed_ms:.1f} ms)")
 
 
 if __name__ == "__main__":

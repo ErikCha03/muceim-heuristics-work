@@ -1,22 +1,29 @@
 instance,algorithm,objective,bks,gap_pct,elapsed_ms,seed,notes
-A-n32-k5,CWS(deterministic),843.6882,784.0,7.613,0.5,42,routes=5
-A-n32-k5,"BR-CWS(geometric(beta=0.28), n=300)",817.596,784.0,4.285,82.423,42,routes=5
-A-n32-k5,"BR-ILS(beta=0.28, iters=70)",813.0057,784.0,3.7,34.708,42,routes=5
-A-n38-k5,CWS(deterministic),768.1318,730.0,5.224,0.687,42,routes=6
-A-n38-k5,"BR-CWS(geometric(beta=0.28), n=300)",766.2249,730.0,4.962,116.032,42,routes=6
-A-n38-k5,"BR-ILS(beta=0.28, iters=70)",735.0515,730.0,0.692,50.293,42,routes=5
-A-n55-k9,CWS(deterministic),1099.8395,1073.0,2.501,1.266,42,routes=9
-A-n55-k9,"BR-CWS(geometric(beta=0.28), n=300)",1097.6828,1073.0,2.3,259.883,42,routes=9
-A-n55-k9,"BR-ILS(beta=0.28, iters=70)",1085.9242,1073.0,1.204,115.553,42,routes=9
-A-n60-k9,CWS(deterministic),1421.8826,1354.0,5.013,1.593,42,routes=9
-A-n60-k9,"BR-CWS(geometric(beta=0.28), n=300)",1367.7192,1354.0,1.013,321.768,42,routes=9
-A-n60-k9,"BR-ILS(beta=0.28, iters=70)",1360.5927,1354.0,0.487,150.219,42,routes=9
-A-n80-k10,CWS(deterministic),1860.9425,1763.0,5.555,2.92,42,routes=10
-A-n80-k10,"BR-CWS(geometric(beta=0.28), n=300)",1809.1143,1763.0,2.616,646.335,42,routes=10
-A-n80-k10,"BR-ILS(beta=0.28, iters=70)",1806.0277,1763.0,2.441,220.083,42,routes=10
-B-n50-k7,CWS(deterministic),748.8008,741.0,1.053,1.121,42,routes=7
-B-n50-k7,"BR-CWS(geometric(beta=0.28), n=300)",749.0936,741.0,1.092,210.265,42,routes=7
-B-n50-k7,"BR-ILS(beta=0.28, iters=70)",744.228,741.0,0.436,99.155,42,routes=7
-E-n51-k5,CWS(deterministic),584.6372,521.0,12.214,1.054,42,routes=6
-E-n51-k5,"BR-CWS(geometric(beta=0.28), n=300)",559.2224,521.0,7.336,221.073,42,routes=5
-E-n51-k5,"BR-ILS(beta=0.28, iters=70)",546.4288,521.0,4.881,93.833,42,routes=5
+A-n32-k5,Det. CWS,843.6882,784.0,7.613,1.067,42,routes=5;hits=0
+A-n32-k5,BR-CWS (300 it.),817.596,784.0,4.285,82.13,42,routes=5;hits=0
+A-n32-k5,BR-ILS SA (70 it.),813.0057,784.0,3.7,35.369,42,routes=5;hits=0
+A-n32-k5,BR-ILS Demon+Cache (150 it.),813.0057,784.0,3.7,73.981,42,routes=5;hits=1012
+A-n38-k5,Det. CWS,768.1318,730.0,5.224,0.715,42,routes=6;hits=0
+A-n38-k5,BR-CWS (300 it.),766.2249,730.0,4.962,118.848,42,routes=6;hits=0
+A-n38-k5,BR-ILS SA (70 it.),735.0515,730.0,0.692,51.33,42,routes=5;hits=0
+A-n38-k5,BR-ILS Demon+Cache (150 it.),735.0515,730.0,0.692,126.579,42,routes=5;hits=1098
+A-n55-k9,Det. CWS,1099.8395,1073.0,2.501,1.308,42,routes=9;hits=0
+A-n55-k9,BR-CWS (300 it.),1097.6828,1073.0,2.3,262.386,42,routes=9;hits=0
+A-n55-k9,BR-ILS SA (70 it.),1085.9242,1073.0,1.204,118.412,42,routes=9;hits=0
+A-n55-k9,BR-ILS Demon+Cache (150 it.),1074.9589,1073.0,0.183,201.323,42,routes=9;hits=1803
+A-n60-k9,Det. CWS,1421.8826,1354.0,5.013,1.55,42,routes=9;hits=0
+A-n60-k9,BR-CWS (300 it.),1367.7192,1354.0,1.013,326.034,42,routes=9;hits=0
+A-n60-k9,BR-ILS SA (70 it.),1360.5927,1354.0,0.487,157.436,42,routes=9;hits=0
+A-n60-k9,BR-ILS Demon+Cache (150 it.),1365.4722,1354.0,0.847,301.917,42,routes=9;hits=1788
+A-n80-k10,Det. CWS,1860.9425,1763.0,5.555,2.972,42,routes=10;hits=0
+A-n80-k10,BR-CWS (300 it.),1809.1143,1763.0,2.616,663.482,42,routes=10;hits=0
+A-n80-k10,BR-ILS SA (70 it.),1806.0277,1763.0,2.441,220.186,42,routes=10;hits=0
+A-n80-k10,BR-ILS Demon+Cache (150 it.),1777.9627,1763.0,0.849,417.07,42,routes=10;hits=1854
+B-n50-k7,Det. CWS,748.8008,741.0,1.053,1.056,42,routes=7;hits=0
+B-n50-k7,BR-CWS (300 it.),749.0936,741.0,1.092,216.472,42,routes=7;hits=0
+B-n50-k7,BR-ILS SA (70 it.),744.228,741.0,0.436,109.701,42,routes=7;hits=0
+B-n50-k7,BR-ILS Demon+Cache (150 it.),744.228,741.0,0.436,185.415,42,routes=7;hits=1423
+E-n51-k5,Det. CWS,584.6372,521.0,12.214,1.08,42,routes=6;hits=0
+E-n51-k5,BR-CWS (300 it.),559.2224,521.0,7.336,224.836,42,routes=5;hits=0
+E-n51-k5,BR-ILS SA (70 it.),546.4288,521.0,4.881,95.649,42,routes=5;hits=0
+E-n51-k5,BR-ILS Demon+Cache (150 it.),550.6606,521.0,5.693,182.621,42,routes=5;hits=936

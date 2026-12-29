@@ -56,7 +56,7 @@
 - [x] **`DONE` · Act. 7 (`03a`) — BRA-TSP + Opcionales 1 y 2** · [`03a/bra-tsp/`](03a/bra-tsp/) · [`paper.pdf`](03a/bra-tsp/report/paper.pdf) — Inicio rotatorio, barrido de $\beta$, $O(1)$ log-formula ($24\times$), TSPLIB95 vs. BKS (`11.13%`) y **Opcional 2** BRA en **0-1 Knapsack** (`0.60% -> 0.01%`, 5/6 exactos).
 - [x] **`DONE` · Act. 10 (`04`) — GRASP-TSP + Opcionales 1–3** · [`04/grasp-tsp/`](04/grasp-tsp/) · [`paper.pdf`](04/grasp-tsp/report/paper.pdf) — Review Ferone et al. (`9/10`), lógica oculta de `stochasticTwoOpt()`, 2-opt $O(1)$-delta y BR-GRASP en 5 TSPLIB95 (`49.91% -> 0.59%`, `0.00%` en `bayg29` y `berlin52`).
 - [x] **`DONE` · Act. 12 (`05`) — ILS-TSP + Opcionales 1–2** · [`05/ils-tsp/`](05/ils-tsp/) · [`paper.pdf`](05/ils-tsp/report/paper.pdf) — Review Lourenço et al. (`9.5/10`), *double-bridge*, análisis de `stochasticTwoOpt()`, 2-opt + SA en 5 TSPLIB95 (gap medio `0.23%`, `0.00%` en `bayg29`, `berlin52` y `kroA100`).
-- [x] **`DONE` · Act. 13 (`05`) — Tabu Search TSP** · [`05/ts-tsp/`](05/ts-tsp/) · [`paper.pdf`](05/ts-tsp/report/paper.pdf) — TS basado en aristas + aspiración global en 5 TSPLIB95 (gap medio `3.65%` en 257 ms).
+- [x] **`DONE` · Act. 13 (`05`) — Tabu Search TSP** · [`05/ts-tsp/`](05/ts-tsp/) · [`paper.pdf`](05/ts-tsp/report/paper.pdf) — Baseline STM basado en aristas (`3.65%`) + mejora **Adaptive-TS** (LTM frecuencias + Path Relinking, `1.61%`, `0.00%` en `bayg29`).
 - [x] **`DONE` · Act. 13 (`05`, Opcional Diap. 37) — Resumen tutorial INFORMS Tabu Search** · [`informs_ts_summary.pdf`](05/ts-tsp/report/informs_ts_summary.pdf) — Paper de 3 págs. resumiendo los 4 pilares de Manuel Laguna (min. 00:00–65:16, sin Scatter Search).
 
 ### Bloque A2 — VRP, TOP y Biased Randomization
@@ -64,17 +64,17 @@
 - [x] **`DONE` · Act. 5 (`02b`) — Parallel CWS para CVRP** · [`02b/cws-vrp/`](02b/cws-vrp/) · [`paper.pdf`](02b/cws-vrp/report/paper.pdf) — Validación en 13 CVRPLIB con coincidencia exacta frente a la tabla JORS (gap medio `5.21%` en 1.89 ms).
 - [x] **`DONE` · Act. 6 (`03a`) — Análisis artículo BRA + código ilustrativo** · [`03a/bra-analysis/`](03a/bra-analysis/) · [`paper.pdf`](03a/bra-analysis/report/paper.pdf) — Análisis de Grasas et al. (2017) y comparativa CWS vs. BR-CWS (`+2.77%` a `+5.02%`) vs. Uniforme (`-97%` a `-155%`).
   - [ ] **`PENDING` (Opcional)** — Preparar presentación en clase sobre el artículo.
-- [x] **`DONE` · Act. 9 (`03c`) — SR-GCWS-CS (BRA de artículo)** · [`03c/bra-selected-app/`](03c/bra-selected-app/) · [`paper.pdf`](03c/bra-selected-app/report/paper.pdf) — Implementación SOLID de Juan et al. (2010/2011) con `RouteCache` + 2-opt intra-ruta en 8 CVRPLIB (`6.24% -> 2.25%`).
+- [x] **`DONE` · Act. 9 (`03c`) — SR-GCWS-CS (BRA de artículo)** · [`03c/bra-selected-app/`](03c/bra-selected-app/) · [`paper.pdf`](03c/bra-selected-app/report/paper.pdf) — Implementación completa de Juan et al. (2010/2011): BR-CWS + `RouteCache` + 2-opt + **Geometric Splitting** en 8 CVRPLIB (`5.74% -> 1.95%`).
 - [x] **`DONE` · Act. 11 (`04`) — PJS, GRASP-PJS y BR-GRASP-PJS para TOP** · [`04/pjs-top/`](04/pjs-top/) · [`paper.pdf`](04/pjs-top/report/paper.pdf) — Barrido $\alpha$, BR-PJS y **Opcionales 1–2** (`GRASP-PJS` `2.47%` y `BR-GRASP-PJS` `2.30%`, 9/15 BKS exactos en Chao TOP).
-- [x] **`DONE` · Act. 15 (`06`) — BR-ILS híbrido para CVRP** · [`06/grasp-ils-bra/`](06/grasp-ils-bra/) · [`paper.pdf`](06/grasp-ils-bra/report/paper.pdf) — *Destroy-and-repair* BR + VND + SA con ablación en 7 CVRPLIB (`5.60% -> 1.98%` en 109 ms, $2.43\times$ más rápido que BR-CWS).
+- [x] **`DONE` · Act. 15 (`06`) — BR-ILS híbrido para CVRP** · [`06/grasp-ils-bra/`](06/grasp-ils-bra/) · [`paper.pdf`](06/grasp-ils-bra/report/paper.pdf) — *Destroy-and-repair* BR + VND + SA (`1.98%`) y mejora **Demon/Credit (0 parámetros) + RouteCache** (`1.77%`, `0.18%` en `A-n55-k9`, `0.85%` en `A-n80-k10`).
   - [ ] **`PENDING` (Opcional)** — Preparar presentación en clase sobre BRAs.
 
 ### Bloque A3 — Algoritmos Genéticos para rutas (`13 Genetic Algorithms II`)
 
 - [x] **`DONE` · Act. 26 (`13`) — GA con DEAP para TSP** · [`11/ga-tsp/`](11/ga-tsp/) · [`paper.pdf`](11/ga-tsp/report/paper.pdf) — `eaSimpleWithElitism`, *fine-tuning* (`bayg29`: `9.75% -> 0.75%`) y escalado paralelo 1–12 semillas (`1,610` exacto con 2 semillas en 0.92 s).
-- [x] **`DONE` · Act. 27 (`13`) — GA con DEAP para VRP + Opcional CVRP** · [`11/ga-vrp-deap/`](11/ga-vrp-deap/) · [`paper.pdf`](11/ga-vrp-deap/report/paper.pdf) — m-VRP con separadores (`-9.3%` ruta máx.) + **Opcional CVRP (Diap. 42)** con **Prins Optimal Split** en CVRPLIB (`5.90%` gap medio).
+- [x] **`DONE` · Act. 27 (`13`) — GA con DEAP para VRP + Opcional CVRP** · [`11/ga-vrp-deap/`](11/ga-vrp-deap/) · [`paper.pdf`](11/ga-vrp-deap/report/paper.pdf) — m-VRP con separadores (`-9.3%` ruta máx.) + **Opcional CVRP (Diap. 42 & 55)** con **penalización de Lagrange** (`11.66%`) y mejora **BR-CWS Seeding + 2-opt** (`2.73%`, supera a CWS en 4/4).
 - [x] **`DONE` · Act. 28 (`13`) — GA sin DEAP para CVRP** · [`11/ga-cvrp-custom/`](11/ga-cvrp-custom/) · [`paper.pdf`](11/ga-cvrp-custom/report/paper.pdf) — `solve-vrp-25.py`, tasa de cruce y comparativa 2-Point vs. Order-Split OX (`-18.3%`) vs. Route-Exchange.
-- [x] **`DONE` · Act. 28 (`13`, Extensión Drive Diap. 51) — GA con DEAP para TOP** · [`11/ga-top-deap/`](11/ga-top-deap/) · [`paper.pdf`](11/ga-top-deap/report/paper.pdf) — GA DEAP Puro (`12.06%`) y Memético con `TOPLocalSearch` (`7.45%` vs. `20.37%` PJS en 11 Chao TOP).
+- [x] **`DONE` · Act. 28 (`13`, Extensión Drive Diap. 51) — GA con DEAP para TOP** · [`11/ga-top-deap/`](11/ga-top-deap/) · [`paper.pdf`](11/ga-top-deap/report/paper.pdf) — GA DEAP Puro (`12.06%`), GA+LS (`7.45%`) y mejora **BR-PJS Seeded + LS** (`4.26%` vs. `20.37%` PJS en 11 Chao TOP).
 
 ### Pendiente obligatorio del Compañero A
 
