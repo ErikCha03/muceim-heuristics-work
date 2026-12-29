@@ -1,6 +1,6 @@
 # AGENTS.md — Guía de Arquitectura y Convenciones del Repositorio
 
-Este archivo define las reglas obligatorias de organización, Clean Code / SOLID, entorno, testing, papers y flujo Git para cualquier persona o agente de IA que trabaje en este repositorio (**Compañero A** y **Compañero B**, asignatura *Metaheuristic Optimization — MUCEIM · UPV*).
+Este archivo define las reglas obligatorias de organización, Clean Code / SOLID, entorno, testing, papers y flujo Git para cualquier persona o agente de IA que trabaje en este repositorio (**Compañero A: Borja Albert Gramaje** y **Compañero B: Erik Chao**, asignatura *Metaheuristic Optimization — MUCEIM · UPV*).
 
 > **Antes de tocar código**, lee [`exercises.md`](exercises.md) para ver el reparto exacto de las 29 actividades (Drive 2026–27) y comprobar qué tareas están `DONE` y cuáles `PENDING`.
 
@@ -8,10 +8,10 @@ Este archivo define las reglas obligatorias de organización, Clean Code / SOLID
 
 ## 1. Reparto de propiedad (evitar colisiones)
 
-- **Compañero A (`@b0rxx`) — Bloques `A1`, `A2`, `A3` (completados):**
+- **Compañero A — Borja Albert Gramaje (`@b0rxx`) — Bloques `A1`, `A2`, `A3` (completados):**
   - Carpetas: `01b/greedy-tsp`, `02b/cws-vrp`, `03a/bra-analysis`, `03a/bra-tsp`, `03c/bra-selected-app`, `04/grasp-tsp`, `04/pjs-top`, `05/ils-tsp`, `05/ts-tsp`, `06/grasp-ils-bra`, `11/ga-tsp`, `11/ga-vrp-deap`, `11/ga-cvrp-custom`, `11/ga-top-deap`.
   - **Regla:** no modificar ni romper los ejercicios del Compañero A ni sus contratos existentes en `shared/`.
-- **Compañero B — Bloques `B1`, `B2`, `B3` (16 actividades pendientes):**
+- **Compañero B — Erik Chao — Bloques `B1`, `B2`, `B3` (16 actividades pendientes):**
   - `B1`: `01a` (Portfolio QP), `02a` (Random Search & Greedy Knapsack), `12` (GA I: One-Max, Knapsack, Portfolio).
   - `B2`: `05` Act. 14 (PFSP / NEH), `07` (Simulation Modeling 101: MCS, Input Modeling, Excel, DES), `08` (Simheuristics).
   - `B3`: `01d` (X-Heuristics), `03a` Act. 8 (Revisión bibliográfica BRA), `09` (Learnheuristics), `10` (DEH), `11` (Agile Optimization).
@@ -91,13 +91,17 @@ Cada actividad que requiera artículo o informe formal debe generar `report/pape
    ```latex
    \documentclass[9.5pt]{article}
    \usepackage{../../../shared/paper/icso_paper}
+   % Para papers del Compañero B (Erik Chao), añadir:
+   % \seticsoauthor{Erik Chao}
    ```
-2. **Idioma y estilo:** inglés académico conciso al estilo de los artículos MDPI *Algorithms* del Prof. Angel A. Juan (resumen estructurado, keywords, formulación matemática, pseudocódigo con entorno `icsoalg`, tablas `booktabs`, figuras a 300 DPI y referencias con entorno `icsorefs`).
-3. **Extensión exacta y maquetación limpia:**
+   Usar `\icsoheader{<etiqueta actividad>}{<título>}{<abstract>}{<keywords>}` (4 argumentos; sin rutas locales).
+2. **Idioma, estructura y estilo:** inglés académico conciso al estilo de los artículos MDPI *Algorithms* del Prof. Angel A. Juan: resumen estructurado, keywords, formulación matemática, pseudocódigo con entorno `icsoalg`, sección dedicada **`Our Implementation`** con fragmentos de código Python reales usando el entorno `icsocode`, tablas `booktabs`, figuras a 300 DPI y referencias con entorno `icsorefs`.
+3. **Cero rutas de archivos en los papers:** nunca escribir rutas de carpetas ni nombres de ficheros locales (`01b/...`, `shared/...`, `src/...`, `*.py`, `*.csv`, `*.pdf`) dentro del texto, abstract o cabecera de los papers.
+4. **Extensión exacta y maquetación limpia:**
    - **Exactamente 3 páginas** equilibradas (evitar una página 3 casi vacía o desbordar a página 4).
-   - **0 warnings de `Overfull \hbox`**: dentro de `\texttt{...}`, insertar `\allowbreak{}` tras `/` y `\_` en rutas/identificadores largos y `\-` en nombres CamelCase largos.
-4. **Etiquetado obligatorio de ejercicios opcionales:** siempre que un paper incluya un apartado opcional de las diapositivas, indicarlo explícitamente en el encabezado de `\icsoheader` y con un título/subtítulo visible como `\section{Optional Activity: ...}` o `\subsection{Optional Activity 1: ...}`.
-5. **Compilación y verificación:** compilar con `tectonic <ruta>/report/paper.tex` y verificar visualmente las 3 páginas del PDF resultante antes de hacer commit.
+   - **0 warnings de `Overfull \hbox`**.
+5. **Etiquetado obligatorio de ejercicios opcionales:** siempre que un paper incluya un apartado opcional de las diapositivas, indicarlo explícitamente en el encabezado de `\icsoheader` y con un título/subtítulo visible como `\section{Optional Activity: ...}` o `\subsection{Optional Activity 1: ...}`.
+6. **Compilación y verificación:** compilar con `tectonic <ruta>/report/paper.tex` y verificar visualmente las 3 páginas del PDF resultante antes de hacer commit.
 
 ---
 

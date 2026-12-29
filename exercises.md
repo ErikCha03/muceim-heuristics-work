@@ -1,7 +1,7 @@
 # Metaheuristic Optimization — TODO de Homeworks y Lab Activities (TRA + LAB)
 
 - **Total real en Drive (curso 2026–27):** **29 actividades** en 17 documentos (13 + 1 extensión Drive Diap. 51 del **Compañero A**, 16 del **Compañero B**).
-- **Equipo:** 2 personas (**Compañero A** y **Compañero B**).
+- **Equipo:** 2 personas (**Compañero A: Borja Albert Gramaje** y **Compañero B: Erik Chao**).
 - **Entrega:** Informe único en PDF por PoliformaT (+ ficheros de código).
 - **Fecha límite:** **31/12/2026**.
 
@@ -15,7 +15,7 @@
 
 ## Resumen del reparto
 
-| Métrica | Compañero A | Compañero B |
+| Métrica | Compañero A (Borja Albert Gramaje) | Compañero B (Erik Chao) |
 |---------|-------------|-------------|
 | **Perfil** | Rutas y metaheurísticas: TSP, VRP, TOP y GA para rutas | Modelado, mochila y carteras, scheduling, simulación y revisión bibliográfica |
 | **Bloques** | **A1** TSP (11,5 pts) · **A2** VRP/TOP/BRA (14,5 pts) · **A3** GA Rutas + DEAP TOP (9,5 pts) | **B1** Mochila/Carteras/GA · **B2** Scheduling/Simulación/SimH · **B3** Bibliografía/LH/DEH/Agile |

@@ -4,42 +4,37 @@
 \begin{document}
 
 \icsoheader
-  {Activity 9 (03c) --- Block A2}
+  {Activity 9 --- Selected BRA Application (SR-GCWS-CS)}
   {Implementing a Cache-Enhanced Biased-Randomized Savings Algorithm (SR-GCWS-CS) for the Capacitated Vehicle Routing Problem}
-  {03c/bra-selected-app/}
-  {While pure Biased-Randomized Clarke \& Wright Savings (BR-CWS) rapidly improves upon deterministic CWS, individual routes generated during randomized merges frequently contain suboptimal intra-route customer orderings and repeatedly rediscover identical customer clusters across iterations. Drawing directly from the selected course papers by Juan et al.\ (2010, 2011) on the SR-GCWS-CS methodology, this paper presents an original, SOLID Python implementation (\texttt{03c/\allowbreak{}bra-selected-app/\allowbreak{}}) that integrates geometric biased randomization ($\beta = 0.25$) with a hash-based \texttt{RouteCache} memory and intra-route 2-opt refinement. Across eight Augerat and Christofides CVRPLIB benchmarks (up to 100 customers), SR-GCWS-CS lowers the average optimality gap from 6.24\% (deterministic CWS) and 2.98\% (pure BR-CWS) down to 2.25\% in an average of 521~ms---achieving 0.44\% on \texttt{B-n50-k7}, 0.71\% on \texttt{A-n60-k9}, 0.95\% on \texttt{A-n55-k9}, and 1.67\% on \texttt{A-n80-k10} with practically zero runtime overhead over pure BR-CWS.}
+  {Although pure Biased-Randomized Clarke \& Wright Savings (BR-CWS) rapidly improves upon deterministic CWS, routes built through randomized merges often retain suboptimal interior customer orderings and repeatedly rediscover identical customer subsets across iterations. Drawing on the SR-GCWS-CS framework of Juan et al.\ (2010, 2011), this paper presents our Python implementation integrating geometric biased randomization ($\beta = 0.25$) with a hash-based route memory cache (\texttt{RouteCache}) and intra-route 2-opt refinement. Across eight Augerat and Christofides CVRPLIB benchmarks (up to 100 customers), SR-GCWS-CS reduces the average optimality gap from 6.24\% (deterministic CWS) and 2.98\% (pure BR-CWS) down to 2.25\% in 521.3~ms on average---reaching 0.44\% on \texttt{B-n50-k7}, 0.71\% on \texttt{A-n60-k9}, 0.95\% on \texttt{A-n55-k9}, and 1.67\% on \texttt{A-n80-k10} with less than 1.9\% runtime overhead over uncached BR-CWS.}
   {SR-GCWS-CS; biased-randomized algorithms; route memory cache; intra-route 2-opt; CVRP}
 
-\section{Introduction}
+\section{Introduction and Selected Paper Context}
 
-In the survey of selected applications of Biased-Randomized Algorithms (slides \texttt{03b} and \texttt{03c}), Juan et al.~\cite{juan2010,juan2011} introduced the \emph{Simulation in Routing via the Generalized Clarke \& Wright Savings with Cache and Splitting} (SR-GCWS-CS) framework for the Capacitated Vehicle Routing Problem (CVRP). Their central insight is that running hundreds of biased-randomized CWS constructions generates thousands of feasible routes that share recurring subsets of customers; memorizing the shortest known sequence for each visited customer subset in a fast hash table (\emph{route cache}) and polishing new subsets with intra-route 2-opt yields substantial cost reductions at almost zero extra computational cost.
-
-This paper fulfills Activity~9 by implementing a clean, standalone Python version of this cache-enhanced BRA (\texttt{CachedBRCWSSolver} in \texttt{03c/\allowbreak{}bra-selected-app/\allowbreak{}src/\allowbreak{}br\_\allowbreak{}cws\_\allowbreak{}cache.py}) and conducting a controlled three-way benchmark against deterministic CWS and pure BR-CWS across eight standard CVRP instances.
-
-\section{Problem Description and Selected Paper Context}
-
-We address the classical symmetric CVRP on $G = (V, E)$ with depot~$0$, $n$ customers with demands $d_i > 0$, vehicle capacity $Q$, and continuous Euclidean distances $c_{ij}$. In Juan et al.~\cite{juan2010,juan2011}, two structural bottlenecks of raw BR-CWS are identified:
+In the SR-GCWS-CS methodology (\emph{Simulation in Routing via the Generalized Clarke \& Wright Savings with Cache and Splitting}), Juan et al.~\cite{juan2010,juan2011} identified two structural inefficiencies in standalone BR-CWS for the Capacitated Vehicle Routing Problem (CVRP):
 \begin{enumerate}
-  \item \textbf{Intra-route crossings:} CWS merges routes strictly at depot-adjacent endpoints, never reordering interior customers even when a simple edge reversal shortens a route.
-  \item \textbf{Redundant route evaluation:} across 400 biased iterations, many customer sets $C \subseteq V_c$ reappear in different suboptimal visiting orders. Caching the best known permutation for each frozenset key $K = \text{frozenset}(C)$ immediately upgrades any newly constructed route sharing the same customer set.
+  \item \textbf{Intra-route crossings:} savings merges join routes strictly at depot-adjacent endpoints without reordering interior customers, leaving short edge crossings untouched.
+  \item \textbf{Redundant subset evaluation:} across hundreds of biased constructions, identical customer subsets $C \subseteq V_c$ recur in different visiting orders. Memorizing the shortest refined sequence for each canonical subset key $K = \text{frozenset}(C)$ upgrades every subsequent route covering the same customers in $O(1)$ lookup time.
 \end{enumerate}
 
-\section{Proposed Methodology: \texttt{CachedBRCWSSolver}}
+This paper formalizes SR-GCWS-CS, documents our hash-cached Python implementation, and benchmarks it against deterministic CWS and pure BR-CWS on eight standard CVRP instances.
 
-Our implementation adheres to Single Responsibility by separating \texttt{improve\_\allowbreak{}route\_\allowbreak{}two\_\allowbreak{}opt} (open-path 2-opt preserving depot endpoints), \texttt{RouteCache} (an $O(1)$ hash map indexed by \texttt{frozenset[int]} tracking cache hits and updates), and \texttt{CachedBRCWSSolver} (which delegates route construction to \texttt{shared/\allowbreak{}vrp/\allowbreak{}savings.py}). Algorithm~1 formalizes the procedure.
+\section{Methodology}
+
+On a symmetric CVRP graph $G = (V, E)$ with depot~$0$, customer demands $d_i > 0$, capacity $Q$, and Euclidean distances $c_{ij}$, Algorithm~1 combines multi-start geometric BR-CWS with route-level caching and open-path 2-opt refinement. Whenever a route covers a previously unseen customer subset $K$, open-path 2-opt eliminates crossings while keeping depot~$0$ fixed at both ends, and the polished route is stored under $K$.
 
 \begin{icsoalg}{Algorithm 1. Cache-Enhanced Biased-Randomized CWS (SR-GCWS-CS) for the CVRP.}
-  \item \algkw{procedure} \textsc{SR-GCWS-CS}($\text{instance}, \beta, N_{\text{iter}}$)
-  \item \quad $S \leftarrow \textsc{BuildSavingsList}(\text{instance})$; \; $\mathcal{C} \leftarrow \emptyset$ \algcmt{Empty \texttt{RouteCache}: $\text{frozenset} \mapsto \text{Route}$}
+  \item \algkw{procedure} \algfn{SR-GCWS-CS}($\text{instance}, \beta, N_{\text{iter}}$)
+  \item \quad $S \leftarrow \algfn{BuildSavingsList}(\text{instance})$; \; $\mathcal{C} \leftarrow \emptyset$ \algcmt{Hash map \texttt{RouteCache}: $\text{frozenset} \mapsto \text{Route}$}
   \item \quad $\mathcal{R}^* \leftarrow \text{None}$; \; $Z^* \leftarrow +\infty$
   \item \quad \algkw{for} $\text{it} = 1$ \algkw{to} $N_{\text{iter}}$ \algkw{do}
-  \item \quad\quad $\mathcal{R}_{\text{raw}} \leftarrow \textsc{ConstructBRCWS}(\text{instance}, S, \text{Geo}(\beta))$ \algcmt{Analytical $O(1)$ geometric selection}
+  \item \quad\quad $\mathcal{R}_{\text{raw}} \leftarrow \algfn{ConstructBRCWS}(\text{instance}, S, \text{Geo}(\beta))$ \algcmt{$O(1)$ analytical geometric sampling}
   \item \quad\quad $\mathcal{R}_{\text{ref}} \leftarrow \emptyset$
   \item \quad\quad \algkw{for each} route $r \in \mathcal{R}_{\text{raw}}$ \algkw{do}
   \item \quad\quad\quad $K \leftarrow \text{frozenset}(r.\text{customers})$
-  \item \quad\quad\quad \algkw{if} $K \in \mathcal{C}$ \algkw{then} $r' \leftarrow \mathcal{C}[K]$ \algcmt{Instant $O(1)$ retrieval of best cached ordering}
-  \item \quad\quad\quad \algkw{else} $r' \leftarrow \textsc{IntraRoute2Opt}(r)$; \; $\mathcal{C}[K] \leftarrow r'$ \algkw{end if}
-  \item \quad\quad\quad add $r'$ to $\mathcal{R}_{\text{ref}}$
+  \item \quad\quad\quad \algkw{if} $K \in \mathcal{C}$ \algkw{then} $r' \leftarrow \mathcal{C}[K]$ \algcmt{Instant $O(1)$ retrieval of cached best order}
+  \item \quad\quad\quad \algkw{else} $r' \leftarrow \algfn{IntraRoute2Opt}(r)$; \; $\mathcal{C}[K] \leftarrow r'$ \algkw{end if}
+  \item \quad\quad\quad append $r'$ to $\mathcal{R}_{\text{ref}}$
   \item \quad\quad \algkw{end for}
   \item \quad\quad \algkw{if} $\text{cost}(\mathcal{R}_{\text{ref}}) < Z^*$ \algkw{then} $\mathcal{R}^* \leftarrow \mathcal{R}_{\text{ref}}$; \; $Z^* \leftarrow \text{cost}(\mathcal{R}_{\text{ref}})$ \algkw{end if}
   \item \quad \algkw{end for}
@@ -47,16 +42,43 @@ Our implementation adheres to Single Responsibility by separating \texttt{improv
   \item \algkw{end procedure}
 \end{icsoalg}
 
+\section{Our Implementation}
+
+Our implementation separates three responsibilities: \texttt{improve\_route\_two\_opt} performs first-improvement open-path 2-opt ($0 \to \dots \to 0$) with $O(1)$ edge-length comparisons; \texttt{RouteCache} indexes polished routes by Python's immutable \texttt{frozenset[int]} (order-independent hash keys in $O(|r|)$) and tracks cache hits and updates; and \texttt{CachedBRCWSSolver} delegates construction to \texttt{ClarkeWrightSolver} with \texttt{GeometricSampler}. Because 2-opt runs only on cache misses (or strictly better raw sequences), the refinement cost amortizes rapidly over 400 iterations. Listing~1 presents \texttt{RouteCache} and the open-path 2-opt core.
+
+\begin{icsocode}[caption={Hash-based \texttt{RouteCache} lookup/refinement and open-path intra-route 2-opt in Python.}]
+class RouteCache:
+    def __init__(self) -> None:
+        self._best_by_set: dict[frozenset[int], Route] = {}
+        self.hits = self.updates = 0
+
+    def lookup_or_refine(self, instance: CVRPInstance, route: Route) -> Route:
+        key = frozenset(route.customers)
+        cached = self._best_by_set.get(key)
+        if cached is not None:
+            self.hits += 1
+            if route.cost < cached.cost - 1e-9:
+                refined = improve_route_two_opt(instance, route.customers)
+                if refined.cost < cached.cost - 1e-9:
+                    self._best_by_set[key] = refined; self.updates += 1
+                    return refined
+            return cached
+        refined = improve_route_two_opt(instance, route.customers)
+        self._best_by_set[key] = refined; self.updates += 1
+        return refined
+\end{icsocode}
+
 \section{Computational Experiments and Analysis of Results}
 
-We evaluated deterministic CWS, pure BR-CWS ($\beta = 0.25$, 400 iterations), and our SR-GCWS-CS ($\beta = 0.25$, 400 iterations) on eight CVRPLIB benchmarks using seed~42. Table~\ref{tab:srgcws} summarizes exact costs, percentage gaps vs.\ BKS, and runtimes; Figure~\ref{fig:srgcws_figs} illustrates convergence and routes on \texttt{A-n80-k10}.
+Deterministic CWS, pure BR-CWS ($\beta = 0.25$, 400 iterations), and SR-GCWS-CS ($\beta = 0.25$, 400 iterations) were benchmarked on eight CVRPLIB instances (seed~42). Table~\ref{tab:srgcws} and Figures~\ref{fig:srgcws_figs}--\ref{fig:srgcws_e51} report exact costs, BKS gaps, and runtimes.
 
 \begin{table}[H]
 \centering
-\caption{Comparison of deterministic CWS, pure BR-CWS, and SR-GCWS-CS ($\beta = 0.25$, 400 iterations, seed 42) across eight CVRP benchmarks.}
+\caption{Comparison of deterministic CWS, pure BR-CWS, and SR-GCWS-CS ($\beta = 0.25$, 400 iterations, seed 42).}
 \label{tab:srgcws}
 \footnotesize
-\begin{tabular}{lrrrrrrrrrr}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lrrrrrrrrr}
 \toprule
  & & \multicolumn{2}{c}{\textbf{Det.\ CWS}} & \multicolumn{3}{c}{\textbf{BR-CWS (400 iters)}} & \multicolumn{3}{c}{\textbf{SR-GCWS-CS (400 iters)}} \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
@@ -76,32 +98,27 @@ We evaluated deterministic CWS, pure BR-CWS ($\beta = 0.25$, 400 iterations), an
 \end{tabular}
 \end{table}
 
-Three clear conclusions emerge from Table~\ref{tab:srgcws} and Figures~\ref{fig:srgcws_figs}--\ref{fig:srgcws_e51}:
-\begin{enumerate}
-  \item \textbf{Strict dominance on every single benchmark:} SR-GCWS-CS outperforms both deterministic CWS and pure BR-CWS on 8 out of 8 instances, cutting the average optimality gap from 6.24\% (CWS) and 2.98\% (BR-CWS) down to \textbf{2.25\%}, with sub-1\% gaps on \texttt{B-n50-k7} (0.44\%), \texttt{A-n60-k9} (0.71\%), and \texttt{A-n55-k9} (0.95\%).
-  \item \textbf{Fleet reduction:} On \texttt{A-n38-k5} and \texttt{E-n51-k5}, biased randomization eliminates the extra vehicle produced by deterministic CWS (6 $\rightarrow$ 5 routes), unlocking dramatic cost drops (e.g.\ 584.64 $\rightarrow$ 546.43 on \texttt{E-n51-k5}).
-  \item \textbf{Negligible cache overhead:} Average runtime increases by less than \textbf{1.9\%} (521.3~ms vs.\ 511.7~ms), proving that hash-table route caching amortizes intra-route 2-opt almost completely.
-\end{enumerate}
+SR-GCWS-CS strictly dominates both deterministic CWS and pure BR-CWS on \textbf{8 out of 8 benchmarks}, compressing the mean gap from 6.24\% and 2.98\% down to \textbf{2.25\%} (sub-1\% on \texttt{B-n50-k7}, \texttt{A-n60-k9}, and \texttt{A-n55-k9}). On \texttt{A-n38-k5} and \texttt{E-n51-k5}, biased randomization eliminates the extra vehicle produced by deterministic CWS ($6 \rightarrow 5$ routes), dropping cost from 584.64 to 546.43 on \texttt{E-n51-k5}. Crucially, mean runtime rises by only \textbf{1.88\%} (521.3~ms vs.\ 511.7~ms), confirming that \texttt{RouteCache} amortizes 2-opt almost completely.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.49\linewidth]{../figures/convergence_A-n80-k10.png}
+  \includegraphics[width=0.47\linewidth]{../figures/convergence_A-n80-k10.png}
   \hfill
-  \includegraphics[width=0.47\linewidth]{../figures/sr_gcws_A-n80-k10.png}
-  \caption{Left: convergence of BR-CWS vs.\ SR-GCWS-CS over 400 iterations on \texttt{A-n80-k10}. Right: 10-vehicle SR-GCWS-CS routing plan for \texttt{A-n80-k10} (cost 1,792.49, 1.67\% gap vs.\ BKS).}
+  \includegraphics[width=0.45\linewidth]{../figures/sr_gcws_A-n80-k10.png}
+  \caption{Left: convergence of BR-CWS vs.\ SR-GCWS-CS over 400 iterations on \texttt{A-n80-k10}. Right: 10-vehicle SR-GCWS-CS solution for \texttt{A-n80-k10} (cost 1,792.49, 1.67\% gap).}
   \label{fig:srgcws_figs}
 \end{figure}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.58\linewidth]{../figures/sr_gcws_E-n51-k5.png}
-  \caption{SR-GCWS-CS routing plan on \texttt{E-n51-k5} (cost 546.43, gap 4.88\%): biased randomization and route caching reduce fleet size from 6 vehicles (deterministic CWS, cost 584.64) to the optimal 5 vehicles.}
+  \includegraphics[width=0.48\linewidth]{../figures/sr_gcws_E-n51-k5.png}
+  \caption{SR-GCWS-CS plan for \texttt{E-n51-k5} (cost 546.43, gap 4.88\%): fleet size drops from 6 vehicles (deterministic CWS) to the optimal 5.}
   \label{fig:srgcws_e51}
 \end{figure}
 
 \section{Conclusions}
 
-Our Python implementation of the SR-GCWS-CS algorithm faithfully reproduces the design principles of Juan et al.~\cite{juan2010,juan2011}. Combining $O(1)$ geometric biased randomization with a \texttt{frozenset}-indexed route memory cache and intra-route 2-opt yields a 2.25\% average gap across eight CVRP benchmarks in roughly half a second per instance, with negligible overhead over uncached BR-CWS.
+Our Python realization of SR-GCWS-CS reproduces the algorithmic benefits established by Juan et al.~\cite{juan2010,juan2011}. Coupling $O(1)$ geometric biased randomization with a \texttt{frozenset}-indexed route memory cache and intra-route 2-opt achieves a 2.25\% mean gap across eight CVRPLIB benchmarks in roughly 0.5~s per instance with negligible overhead over pure BR-CWS.
 
 \begin{icsorefs}
   \bibitem{juan2010} Juan, A.A.; Faulin, J.; Ruiz, R.; Barrios, B.; Caball\'e, S. The SR-GCWS hybrid algorithm for solving the capacitated vehicle routing problem. \textit{Appl.\ Soft Comput.} \textbf{2010}, \textit{10}(1), 215--224.

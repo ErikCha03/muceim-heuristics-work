@@ -38,8 +38,8 @@
 
 ## Resumen de estado
 
-- **Compañero A (`@b0rxx`)** — **13/13 actividades + 2 papers extra = 15 PDFs** (`DONE` al 100% en programación, opcionales de programación y resumen INFORMS; solo quedan 3 tareas `PENDING` no-programación).
-- **Compañero B** — **0/16 actividades** (`PENDING`; 16 actividades al desdoblar `09`, `10` y `11` en Drive 2026–27).
+- **Compañero A — Borja Albert Gramaje (`@b0rxx`)** — **13/13 actividades + 2 papers extra = 15 PDFs** (`DONE` al 100% en programación, opcionales de programación y resumen INFORMS; solo quedan 3 tareas `PENDING` no-programación).
+- **Compañero B — Erik Chao** — **0/16 actividades** (`PENDING`; 16 actividades al desdoblar `09`, `10` y `11` en Drive 2026–27).
 - **Presentaciones realizadas** — [`presentations/learnh-vrp-dyn/`](presentations/learnh-vrp-dyn/) (`DONE`, replicación Arnau, Juan & Serra 2018 sobre 30 CVRPLIB + Numba).
 
 > El desglose sub-tarea a sub-tarea de las 29 actividades vive en [`exercises.md`](exercises.md).
@@ -48,7 +48,7 @@
 
 - [x] **`DONE` · Learnheuristics en VRP con entradas dinámicas** · [`presentations/learnh-vrp-dyn/`](presentations/learnh-vrp-dyn/) · [`paper.pdf`](presentations/learnh-vrp-dyn/paper.pdf) — Replicación de Arnau, Juan & Serra (2018) (CWS voraz, BR-CWS, D-BR-CWS caja negra + regresión lineal + versión Numba sobre 30 instancias CVRPLIB).
 
-## Checklist de tareas — Compañero A
+## Checklist de tareas — Compañero A (Borja Albert Gramaje)
 
 ### Bloque A1 — TSP
 
@@ -80,7 +80,7 @@
 
 - [ ] **`PENDING` (OBLIGATORIO — Act. 25, `12` Diap. 53 `Mandatory!!`)** — Escribir feedback personal del curso y nota autoevaluada de participación en clase (0–10) justificada.
 
-## Checklist de tareas — Compañero B
+## Checklist de tareas — Compañero B (Erik Chao)
 
 > **Cambios en Drive 2026–27**: `09 Learnheuristics`, `10 DEH` y `11 Agile Optimization` se desdoblaron en **3 actividades independientes** con código + paper de 3 págs.; en `12 Genetic Algorithms I`, las 3 actividades exigen **paper de 3 págs.** (Knapsack y Portfolio dejaron de ser opcionales).
 
@@ -195,6 +195,6 @@ python -m shared.data.fetch --all   # descarga TSP, CVRP, TOP, Portfolio, Knapsa
 - **Añadir una actividad del Compañero B**: seguir [`AGENTS.md`](AGENTS.md), crear `<codigo>/<nombre>/` con `src/`, `main.py`, `todo.md`, `results/`, `figures/` y `report/paper.tex` importando `../../../shared/paper/icso_paper`, y marcarla aquí y en [`exercises.md`](exercises.md).
 - **Mantener fuera del repo**: `data/`, `slides/`, `slides-md/`, `*.pptx`, `.venv/`, cachés y temporales LaTeX ya están excluidos en [`.gitignore`](.gitignore).
 
-## Autor
+## Autores
 
-Hecho por **[@b0rxx](https://github.com/b0rxx)** (Compañero A) — Equipo TRA+LAB, Máster MUCEIM (UPV).
+**Borja Albert Gramaje** ([@b0rxx](https://github.com/b0rxx), Compañero A) y **Erik Chao** (Compañero B) — Equipo TRA+LAB, Máster MUCEIM (UPV).

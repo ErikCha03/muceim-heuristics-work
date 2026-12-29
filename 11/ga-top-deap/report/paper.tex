@@ -4,42 +4,60 @@
 \begin{document}
 
 \icsoheader
-  {Activity 28 --- Optional / Drive Slide 51 Extension (13) --- Block A3}
+  {Activity 28 --- Optional Activity Extension (DEAP for TOP)}
   {Elitist and Memetic Genetic Algorithms in DEAP for the Team Orienteering Problem (Optional Activity Extension)}
-  {11/ga-top-deap/}
-  {Slide~51 of \emph{13 Genetic Algorithms II} introduces an additional DEAP-based research exercise: \emph{``Using DEAP, write a 3-page paper on any TOP, CDP, PFSP, POP, or ARP variant.''} Aligning with Block~A3's routing focus, this paper designs and implements a modular SOLID DEAP Genetic Algorithm (\texttt{11/\allowbreak{}ga-top-deap/\allowbreak{}src/\allowbreak{}top\_\allowbreak{}deap.py}) for the Team Orienteering Problem (TOP), reusing our shared elitist loop (\texttt{shared/\allowbreak{}ga/\allowbreak{}elitism.py}), TOP domain models (\texttt{shared/\allowbreak{}top/\allowbreak{}models.py}), and composite local search (\texttt{shared/\allowbreak{}top/\allowbreak{}local\_\allowbreak{}search.py}). Each individual is encoded as a giant-tour permutation of reachable customers decoded into $m$ strictly $T_{\max}$-feasible directed routes via minimum-detour sequential insertion, guaranteeing 100\% feasibility under standard \texttt{cxOrdered} and \texttt{mutShuffleIndexes}. On \texttt{p3.2.l} (BKS~=~590), fine-tuning and elite local-search polishing (\textbf{Memetic DEAP GA-TOP}) lift collected reward from 480 to \textbf{570} (3.39\% gap) in 1.16~s. Across 11 challenging Chao et al.\ benchmarks, Pure DEAP GA-TOP cuts the deterministic PJS(0.7) gap from 20.37\% to \textbf{12.06\%}, while Memetic DEAP GA-TOP lowers it further to \textbf{7.45\%}---matching exact BKS on \texttt{p2.3.g} and \texttt{p3.2.d} and reaching 205/215 (4.65\% gap) on \texttt{p1.4.r}.}
+  {Extending DEAP evolutionary solvers beyond complete-visit routing (TSP and CVRP) to selective routing requires handling subset selection and strict per-vehicle duration limits simultaneously. Addressing the optional DEAP extension for the Team Orienteering Problem (TOP), this paper designs a feasibility-preserving DEAP Genetic Algorithm combining giant-tour permutations over reachable customers, a minimum-detour $T_{\max}$-feasible decoder, elitist evolution, and memetic local-search polishing of Hall-of-Fame elites. Because every chromosome decodes into strictly feasible directed routes, standard \texttt{cxOrdered} and \texttt{mutShuffleIndexes} operate with zero feasibility repair. On \texttt{p3.2.l} (BKS = 590), fine-tuning and elite local search (\textbf{Memetic DEAP GA-TOP}) raise collected reward from 480 to \textbf{570} (3.39\% gap) in 1.16~s. Across 11 challenging Chao et al.\ benchmarks, Pure DEAP GA-TOP lowers the deterministic PJS(0.7) gap from 20.37\% to \textbf{12.06\%}, while Memetic DEAP GA-TOP compresses it further to \textbf{7.45\%}, matching exact BKS on \texttt{p2.3.g} and \texttt{p3.2.d} and reaching 205/215 (4.65\% gap) on \texttt{p1.4.r}.}
   {team orienteering problem; genetic algorithms; DEAP; memetic algorithm; elitism; optional activity; Chao benchmarks}
 
 \section{Introduction and Optional Activity Scope}
 
-The Team Orienteering Problem (TOP)~\cite{chao1996,panadero2021} is an NP-hard selective routing problem arising in drone surveillance, urban maintenance, and personalized tourism: a fleet of $m$ vehicles travels from an origin depot~$0$ to a destination depot~$n-1$, visiting disjoint subsets of profitable customers $V_c$ to maximize total collected reward without exceeding a strict per-vehicle duration limit $T_{\max}$.
+The Team Orienteering Problem (TOP)~\cite{chao1996,panadero2021} is an NP-hard selective routing model arising in surveillance drone routing, field inspection, and personalized itinerary planning: $m$ vehicles travel from origin depot~$0$ to destination depot~$n-1$, visiting disjoint subsets of interior customers $V_c$ to maximize collected reward under a strict per-vehicle duration cap $T_{\max}$.
 
-While Activities~26--28 apply Genetic Algorithms (GAs) to TSP and VRP, Slide~51 of \emph{13 Genetic Algorithms II} challenges students to extend the DEAP framework to a broader combinatorial optimization family (TOP, CDP, PFSP, POP, or ARP). Unlike TSP or CVRP where every customer must be visited, TOP couples \emph{subset selection} with \emph{directed multi-route sequencing} under hard duration constraints. This paper presents a clean, feasibility-preserving DEAP architecture for the TOP and benchmarks both pure and memetic variants against deterministic Parallel Juan Savings (PJS) and published Best-Known Solutions (BKS).
+Unlike TSP or CVRP, where every customer must be served, TOP couples \emph{customer subset selection} with \emph{directed multi-route sequencing}. Fulfilling the optional DEAP research extension, we construct a 100\% feasibility-preserving DEAP Genetic Algorithm for the TOP, add memetic Hall-of-Fame polishing, and benchmark both variants against deterministic Parallel Juan Savings (PJS) and published Best-Known Solutions (BKS) across Chao et al.~\cite{chao1996} instances.
 
 \section{Optional Activity Methodology: Feasibility-Preserving DEAP GA for TOP}
 
-Let $V_{\text{reach}} = \{i \in V_c : d_{0,i} + d_{i,n-1} \le T_{\max}\}$ denote the set of individually reachable customers ($|V_{\text{reach}}| = n_r$). Standard binary-plus-route encodings frequently generate infeasible $T_{\max}$ violations under crossover. Instead, our \texttt{DEAPTOPSolver} encodes each individual as a permutation $\pi$ of $\{0, \dots, n_r - 1\}$ (directly compatible with DEAP's \texttt{tools.cxOrdered} and \texttt{tools.mutShuffleIndexes}) and decodes it via a deterministic \emph{minimum-detour feasible decoder}:
-\begin{enumerate}
-  \item Initialize $m$ empty routes $R_1, \dots, R_m$ with current costs $C_k = 0$.
-  \item Iterate over customer genes $c = V_{\text{reach}}[\pi_t]$ in chromosome order: among all vehicles $k \in \{1, \dots, m\}$ where appending $c$ before destination $n-1$ satisfies $C_k + \Delta_k(c) \le T_{\max}$, append $c$ to the vehicle with minimum incremental travel time $\Delta_k(c)$. If no vehicle can feasibly accommodate $c$, skip $c$.
-  \item Evaluate fitness as $F(\pi) = \sum_{k=1}^m r(R_k) - 10^{-4} \sum_{k=1}^m C_k$, breaking reward ties in favor of tighter routes that preserve slack for future insertions.
-  \item \textbf{Memetic Elite Polishing:} after $G$ elitist generations (\texttt{ea\_\allowbreak{}simple\_\allowbreak{}with\_\allowbreak{}elitism}), apply our reusable \texttt{TOPLocalSearch} (intra-route 2-opt, unvisited-node insertion, and 1-for-1 swap) to the top~5 Hall-of-Fame elites.
-\end{enumerate}
+Let $V_{\text{reach}} = \{i \in V_c : d_{0,i} + d_{i,n-1} \le T_{\max}\}$ denote individually reachable customers ($n_r = |V_{\text{reach}}|$). Rather than evolving binary inclusion masks that routinely violate $T_{\max}$ under crossover, each individual is a permutation $\pi$ of $\{0, \dots, n_r - 1\}$ decoded by a deterministic \emph{minimum-detour feasible decoder}: scanning $c = V_{\text{reach}}[\pi_t]$ in chromosome order, we append $c$ to the vehicle $k \in \{1,\dots,m\}$ with smallest incremental travel time $\Delta_k(c)$ among all vehicles preserving $C_k + \Delta_k(c) \le T_{\max}$ (skipping $c$ if none fits). Fitness is $F(\pi) = \sum_k r(R_k) - 10^{-4}\sum_k C_k$, breaking reward ties toward shorter routes that retain insertion slack. After $G$ elitist generations, memetic mode polishes the top~5 Hall-of-Fame elites via composite TOP local search (intra-route 2-opt, unvisited insertion, and 1-for-1 swap; Algorithm~1).
 
 \begin{icsoalg}{Algorithm 1. Elitist and Memetic DEAP Genetic Algorithm for the TOP.}
-  \item \algkw{procedure} \textsc{DEAP-GA-TOP}($\text{instance}, P, G, p_c, p_m, k, H, \text{UseLS}$)
+  \item \algkw{procedure} \algfn{DEAP-GA-TOP}($\text{instance}, P, G, p_c, p_m, k, H, \text{UseLS}$)
   \item \quad $V_{\text{reach}} \leftarrow \{i \in V_c : d_{0,i} + d_{i,n-1} \le T_{\max}\}$; \; initialize $P$ random permutations over $\{0,\dots,|V_{\text{reach}}|-1\}$
-  \item \quad evolve $G$ generations with \textsc{eaSimpleWithElitism} (\texttt{selTournament}($k$), \texttt{cxOrdered}($p_c$), \texttt{mutShuffleIndexes}($p_m$), HOF size $H$)
-  \item \quad \algkw{for each} individual $\pi$ evaluated \algkw{do} greedily append $V_{\text{reach}}[\pi_t]$ to min-detour feasible route $R_k \le T_{\max}$; \; $F(\pi) \leftarrow R_{\text{tot}} - 10^{-4} C_{\text{tot}}$ \algkw{end for}
-  \item \quad decode best elite $\mathcal{S}^* \leftarrow \textsc{Decode}(\text{HOF}[0])$
-  \item \quad \algkw{if} $\text{UseLS}$ \algkw{then} $\mathcal{S}^* \leftarrow \arg\max_{e \in \text{HOF}[0..4]} \textsc{TOPLocalSearch}(\textsc{Decode}(e))$ \algkw{end if}
+  \item \quad evolve $G$ generations via \texttt{ea\_simple\_with\_elitism} (\texttt{selTournament}($k$), \texttt{cxOrdered}($p_c$), \texttt{mutShuffleIndexes}($p_m$), HOF $H$)
+  \item \quad \algkw{for each} individual $\pi$ evaluated \algkw{do} append $V_{\text{reach}}[\pi_t]$ to min-detour feasible route $R_k \le T_{\max}$; \; $F(\pi) \leftarrow R_{\text{tot}} - 10^{-4} C_{\text{tot}}$ \algkw{end for}
+  \item \quad decode best elite $\mathcal{S}^* \leftarrow \algfn{Decode}(\text{HOF}[0])$
+  \item \quad \algkw{if} $\text{UseLS}$ \algkw{then} $\mathcal{S}^* \leftarrow \arg\max_{e \in \text{HOF}[0..4]} \algfn{TOPLocalSearch}(\algfn{Decode}(e))$ \algkw{end if}
   \item \quad \algkw{return} validated feasible TOP solution $\mathcal{S}^*$
   \item \algkw{end procedure}
 \end{icsoalg}
 
+\section{Our Implementation}
+
+Our \texttt{DEAPTOPSolver} separates lightweight inner-loop evaluation (\texttt{\_fast\_eval\_top\_perm}) from full route materialization (\texttt{decode\_top\_permutation}). During evolution, \texttt{\_fast\_eval\_top\_perm} tracks only each vehicle's tail vertex and running travel cost in two fixed-length lists of size $m$, avoiding route-object allocations across tens of thousands of fitness calls. Once evolution terminates, \texttt{TOPLocalSearch} polishes the top~5 Hall-of-Fame solutions in under 10~ms total. Listing~1 presents this fast decoder/evaluator.
+
+\begin{icsocode}[caption={Allocation-free $T_{\max}$-feasible minimum-detour fitness evaluator for DEAP TOP chromosomes.}]
+def _fast_eval_top_perm(instance: TOPInstance, reachable: list[int], perm: list[int]) -> tuple[float]:
+    dm, rewards = instance.dist_matrix, instance.rewards
+    s, e, tmax, m = instance.start_depot, instance.end_depot, instance.tmax, instance.fleet_size
+    tails, route_costs, total_reward = [-1] * m, [0.0] * m, 0.0
+    for gene in perm:
+        cust = reachable[gene]
+        best_r, best_new_cost, best_delta = -1, 0.0, float("inf")
+        for r_idx in range(m):
+            last = tails[r_idx]
+            delta = (float(dm[s, cust] + dm[cust, e]) if last == -1
+                     else float(dm[last, cust] + dm[cust, e] - dm[last, e]))
+            new_cost = delta if last == -1 else route_costs[r_idx] + delta
+            if new_cost <= tmax + 1e-9 and delta < best_delta:
+                best_delta, best_new_cost, best_r = delta, new_cost, r_idx
+        if best_r != -1:
+            tails[best_r], route_costs[best_r] = cust, best_new_cost
+            total_reward += float(rewards[cust])
+    return (total_reward - 1e-4 * sum(route_costs),)
+\end{icsocode}
+
 \section{Computational Experiments: Fine-Tuning and Chao Benchmark Study}
 
-All experiments were executed in Python~3.11.14 with DEAP~1.4.4. First, we performed a 3-seed fine-tuning study on \texttt{p3.2.l} (the largest Chao instance, $n = 33, m = 2, T_{\max} = 35$, BKS = 590). Second, we benchmarked deterministic $\text{PJS}(\alpha = 0.7)$, Pure DEAP GA-TOP, and Memetic DEAP GA-TOP across 11 non-trivial Chao benchmarks spanning sets \texttt{p1}, \texttt{p2}, and \texttt{p3} (seed~42). Table~\ref{tab:top_deap} and Figures~\ref{fig:top_deap_conv}--\ref{fig:top_deap_routes} summarize all results.
+Using Python~3.11 and DEAP~1.4~\cite{fortin2012}, we ran a 3-seed fine-tuning study on \texttt{p3.2.l} ($n = 33, m = 2, T_{\max} = 35$, BKS = 590) and benchmarked deterministic $\text{PJS}(\alpha = 0.7)$, Pure DEAP GA-TOP, and Memetic DEAP GA-TOP across 11 non-trivial Chao benchmarks (seed~42). Table~\ref{tab:top_deap} and Figures~\ref{fig:top_deap_conv}--\ref{fig:top_deap_routes} summarize all outcomes.
 
 \begin{table}[H]
 \centering
@@ -58,7 +76,7 @@ All experiments were executed in Python~3.11.14 with DEAP~1.4.4. First, we perfo
 \bottomrule
 \end{tabular}
 \hspace{0.3cm}
-\begin{tabular}{lrrrrrrr}
+\begin{tabular}{lrrrrrr}
 \toprule
 \textbf{Inst.} & \textbf{BKS} & \textbf{PJS} & \textbf{GA} & \textbf{Mem.} & \textbf{Gap\%} & \textbf{ms} \\
 \midrule
@@ -81,27 +99,27 @@ All experiments were executed in Python~3.11.14 with DEAP~1.4.4. First, we perfo
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.45\linewidth]{../figures/ga_top_convergence.png}
+  \includegraphics[width=0.43\linewidth]{../figures/ga_top_convergence.png}
   \hfill
-  \includegraphics[width=0.52\linewidth]{../figures/ga_top_comparison.png}
-  \caption{Left: DEAP GA-TOP min/avg fitness convergence on \texttt{p3.2.l} (base vs.\ tuned). Right: reward comparison across deterministic PJS(0.7), Pure DEAP GA-TOP, Memetic DEAP GA-TOP, and published BKS over 11 Chao instances.}
+  \includegraphics[width=0.50\linewidth]{../figures/ga_top_comparison.png}
+  \caption{Left: DEAP GA-TOP fitness convergence on \texttt{p3.2.l} (base vs.\ tuned). Right: reward comparison across deterministic PJS(0.7), Pure DEAP GA-TOP, Memetic DEAP GA-TOP, and BKS over 11 Chao instances.}
   \label{fig:top_deap_conv}
 \end{figure}
 
-Three key findings emerge from our evaluation: \emph{(i)} \textbf{consistent improvement over deterministic PJS:} even without local search, Pure DEAP GA-TOP cuts the mean optimality gap from 20.37\% to \textbf{12.06\%}, hitting exact BKS on \texttt{p2.3.g} (145); \emph{(ii)} \textbf{memetic synergy at negligible cost:} applying \texttt{TOPLocalSearch} to the top~5 elites adds under 10~ms per instance (1,159.5~ms vs.\ 1,151.0~ms on \texttt{p3.2.l}) while slashing the gap from 15.25\% to \textbf{3.39\%} (570/590) and reducing the 11-instance mean gap to \textbf{7.45\%}; and \emph{(iii)} \textbf{complementary strength vs.\ savings heuristics:} on 4-vehicle \texttt{p1.4.r}, Memetic DEAP GA-TOP achieves \textbf{205/215 (4.65\% gap)}, outperforming even BR-GRASP-PJS (190), whereas on long-horizon 2-vehicle instances (\texttt{p1.2.r}, \texttt{p1.3.r}) specialized savings construction remains tighter because sequential permutation decoding lacks global geometric clustering.
+Even without local search, Pure DEAP GA-TOP lowers the deterministic PJS mean gap from 20.37\% to \textbf{12.06\%} and matches BKS on \texttt{p2.3.g} (145). Polishing the top~5 elites adds under 10~ms per instance (1,159.5~ms vs.\ 1,151.0~ms on \texttt{p3.2.l}) while dropping the \texttt{p3.2.l} gap from 15.25\% to \textbf{3.39\%} (570/590) and the 11-instance average to \textbf{7.45\%}. On 4-vehicle \texttt{p1.4.r}, Memetic DEAP GA-TOP reaches \textbf{205/215 (4.65\% gap)}, outperforming BR-GRASP-PJS (190), whereas on long-horizon 2-vehicle instances (\texttt{p1.2.r}, \texttt{p1.3.r}) specialized savings heuristics remain tighter because sequential decoding lacks global geometric clustering.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.47\linewidth]{../figures/ga_top_routes_p1.2.r.png}
+  \includegraphics[width=0.44\linewidth]{../figures/ga_top_routes_p1.2.r.png}
   \hfill
-  \includegraphics[width=0.47\linewidth]{../figures/ga_top_routes_p3.2.l.png}
-  \caption{Memetic DEAP GA-TOP feasible routing plans for \texttt{p1.2.r} (left, reward 240) and \texttt{p3.2.l} (right, reward 560 in single-seed run; 570 in 3-seed tuning) respecting strict origin/destination depots and $T_{\max}$ limits.}
+  \includegraphics[width=0.44\linewidth]{../figures/ga_top_routes_p3.2.l.png}
+  \caption{Memetic DEAP GA-TOP feasible routing plans for \texttt{p1.2.r} (left, reward 240) and \texttt{p3.2.l} (right, reward 560 in single-seed run; 570 in 3-seed tuning).}
   \label{fig:top_deap_routes}
 \end{figure}
 
 \section{Conclusions}
 
-Addressing the Slide~51 DEAP extension, we demonstrated that a giant-tour permutation chromosome paired with a minimum-detour $T_{\max}$-feasible decoder enables clean, 100\%-feasible evolution for the Team Orienteering Problem using standard DEAP operators and elitism. Combining DEAP with elite local search (Memetic GA-TOP) lowers the average gap across 11 Chao benchmarks from 20.37\% (PJS) to 7.45\% in $\approx 1$~s per instance, validating both the versatility of DEAP and our SOLID shared architecture.
+Pairing a giant-tour permutation chromosome with an allocation-free minimum-detour $T_{\max}$-feasible decoder enables clean, 100\%-feasible DEAP evolution for the Team Orienteering Problem. Adding memetic local search on the top~5 elites cuts the 11-instance mean gap from 20.37\% (PJS) to 7.45\% in $\approx 1$~s per instance, demonstrating strong complementarity with savings-based heuristics.
 
 \begin{icsorefs}
   \bibitem{chao1996} Chao, I.M.; Golden, B.L.; Wasil, E.A. The team orienteering problem. \textit{Eur.\ J.\ Oper.\ Res.} \textbf{1996}, \textit{88}(3), 464--474.

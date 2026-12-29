@@ -1,10 +1,11 @@
 % Reusable UPV / ICSO-style 3-page academic paper template
 % Modeled after Prof. Angel A. Juan's MDPI Algorithms publications (e.g., Arnau, Juan & Serra 2018)
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{icso_paper}[2026/12/08 ICSO-UPV Academic Paper Style]
+\ProvidesPackage{icso_paper}[2026/12/29 ICSO-UPV Academic Paper Style v2]
 
-\RequirePackage[a4paper,top=1.85cm,bottom=1.85cm,left=2.0cm,right=2.0cm,headheight=14pt]{geometry}
+\RequirePackage[a4paper,top=1.65cm,bottom=1.65cm,left=1.85cm,right=1.85cm,headheight=13pt,footskip=18pt]{geometry}
 \RequirePackage{mathpazo}
+\RequirePackage[scaled=0.83]{inconsolata}
 \RequirePackage[T1]{fontenc}
 \RequirePackage[utf8]{inputenc}
 \RequirePackage{microtype}
@@ -19,103 +20,157 @@
 \RequirePackage{titlesec}
 \RequirePackage{caption}
 \RequirePackage{float}
+\RequirePackage{listings}
 \RequirePackage{xurl}
 \RequirePackage[hidelinks]{hyperref}
 
 \urlstyle{tt}
 \setlength{\emergencystretch}{3em}
 
-% Macro-safe inline code/path styling
-\newcommand{\code}[1]{{\small\ttfamily #1}}
-
-\definecolor{icsoblue}{HTML}{1F4E79}
+% Color palette (MDPI Algorithms / ICSO-UPV academic style)
+\definecolor{icsoblue}{HTML}{1B365D}
+\definecolor{icsoaccent}{HTML}{2B6CB0}
 \definecolor{icsogray}{HTML}{475569}
 \definecolor{rulegray}{HTML}{CBD5E1}
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{codekw}{HTML}{1B365D}
+\definecolor{codecmt}{HTML}{64748B}
+\definecolor{codestr}{HTML}{0F766E}
+\definecolor{codenum}{HTML}{94A3B8}
 
-% Tight, clean section headings matching MDPI style
-\titleformat{\section}{\normalfont\fontsize{10.5}{12.5}\selectfont\bfseries\color{black}}{\thesection.}{0.5em}{}
-\titleformat{\subsection}{\normalfont\fontsize{9.8}{11.8}\selectfont\itshape\bfseries\color{black}}{\thesubsection.}{0.5em}{}
-\titlespacing*{\section}{0pt}{8pt plus 2pt minus 2pt}{3pt plus 1pt}
-\titlespacing*{\subsection}{0pt}{6pt plus 1pt minus 1pt}{2pt plus 1pt}
+% Configurable lead author (default: Borja Albert Gramaje; override with \seticsoauthor{Erik Chao})
+\newcommand{\icsoauthor}{Borja Albert Gramaje}
+\newcommand{\seticsoauthor}[1]{\renewcommand{\icsoauthor}{#1}}
+\newcommand{\icsoteam}{Borja Albert Gramaje \& Erik Chao}
+
+% Macro-safe inline identifier styling
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+
+% Clean section headings matching MDPI style
+\titleformat{\section}{\normalfont\fontsize{10.5}{12.5}\selectfont\bfseries\color{icsoblue}}{\thesection.}{0.45em}{}
+\titleformat{\subsection}{\normalfont\fontsize{9.6}{11.4}\selectfont\itshape\bfseries\color{black}}{\thesubsection.}{0.45em}{}
+\titlespacing*{\section}{0pt}{7.5pt plus 2pt minus 1.5pt}{2.5pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{5.5pt plus 1pt minus 1pt}{2pt plus 0.5pt}
 
 % Captions matching MDPI Algorithms
-\captionsetup{font=footnotesize,labelfont=bf,skip=4pt}
+\captionsetup{font=footnotesize,labelfont={bf,color=icsoblue},skip=3.5pt}
 \captionsetup[table]{position=top}
+\captionsetup[lstlisting]{position=top,font=footnotesize,labelfont={bf,color=icsoblue},skip=3pt}
+\renewcommand{\lstlistingname}{Listing}
 
 % Running headers and footers
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
 \renewcommand{\footrulewidth}{0pt}
-\fancyhead[L]{\footnotesize\itshape Metaheuristic Optimization --- UPV (MUCEIM) \textbar{} TRA+LAB}
-\fancyhead[R]{\footnotesize \thepage\ of \pageref{LastPage}}
+\fancyhead[L]{\footnotesize\itshape\color{icsogray} Metaheuristic Optimization --- MUCEIM (UPV)}
+\fancyhead[R]{\footnotesize\color{icsogray} \thepage\ of \pageref{LastPage}}
 
-% First page header style
+% First page header and footer style
 \fancypagestyle{firstpage}{
   \fancyhf{}
-  \renewcommand{\headrulewidth}{0.5pt}
+  \renewcommand{\headrulewidth}{0.7pt}
+  \renewcommand{\headrule}{\hbox to\headwidth{\color{icsoblue}\leaders\hrule height \headrulewidth\hfill}}
   \fancyhead[L]{\footnotesize\bfseries\color{icsoblue} ICSO-UPV Course Paper Series \normalfont\color{icsogray} --- Heuristic Algorithms in Transport and Finance}
   \fancyhead[R]{\footnotesize\color{icsogray} 1 of \pageref{LastPage}}
-  \fancyfoot[L]{\scriptsize\color{icsogray}\itshape Academic deliverable (TRA+LAB) --- Team Member A --- Universitat Polit\`ecnica de Val\`encia (UPV)}
+  \fancyfoot[L]{\scriptsize\color{icsogray}\itshape MUCEIM (UPV) --- Team: \icsoteam}
   \fancyfoot[R]{\scriptsize\color{icsogray} December 2026}
 }
 
 % Compact lists and paragraph layout
-\setlength{\parindent}{1.1em}
-\setlength{\parskip}{1.5pt plus 1pt}
-\setlist[itemize]{nosep,leftmargin=1.4em,topsep=2pt}
-\setlist[enumerate]{nosep,leftmargin=1.5em,topsep=2pt}
+\setlength{\parindent}{1.05em}
+\setlength{\parskip}{1.2pt plus 0.8pt}
+\setlist[itemize]{nosep,leftmargin=1.35em,topsep=2pt}
+\setlist[enumerate]{nosep,leftmargin=1.45em,topsep=2pt}
 
-% Title / Abstract / Keywords block modeled directly after MDPI Algorithms
-\newcommand{\icsoheader}[5]{%
+% Title / Abstract / Keywords block modeled directly after MDPI Algorithms (4 arguments, no file paths)
+% Usage: \icsoheader{Activity Tag}{Title}{Abstract}{Keywords}
+\newcommand{\icsoheader}[4]{%
   \thispagestyle{firstpage}
   \noindent{\small\itshape\color{icsogray} Article \hfill #1}\par
-  \vspace{4pt}
-  \noindent{\fontsize{14.5}{17.5}\selectfont\bfseries\raggedright #2\par}
-  \vspace{5pt}
-  \noindent{\normalsize\bfseries Team Member A\textsuperscript{1,*}}\par
+  \vspace{3.5pt}
+  \noindent{\fontsize{14}{16.8}\selectfont\bfseries\raggedright\color{black} #2\par}
+  \vspace{4.5pt}
+  \noindent{\normalsize\bfseries \icsoauthor\textsuperscript{1,*}}\par
   \vspace{2pt}
   \noindent{\footnotesize\textsuperscript{1} Master's Degree in MUCEIM, Universitat Polit\`ecnica de Val\`encia (UPV), Alcoy / Valencia, Spain\par}
-  \noindent{\footnotesize\textsuperscript{*} Course: \textit{Metaheuristic Optimization --- Heuristic Algorithms in Transport and Finance} (Prof.\ Dr.\ Angel A.\ Juan). Source code: \code{#3}\par}
-  \vspace{5pt}
-  \noindent\textcolor{rulegray}{\rule{\linewidth}{0.5pt}}\par
+  \noindent{\footnotesize\textsuperscript{*} Course: \textit{Metaheuristic Optimization} (Prof.\ Dr.\ Angel A.\ Juan). Team: \icsoteam.\par}
+  \vspace{4.5pt}
+  \noindent\textcolor{icsoblue}{\rule{\linewidth}{0.6pt}}\par
   \vspace{3pt}
-  \noindent{\small\textbf{Abstract:} #4\par}
-  \vspace{3pt}
-  \noindent{\small\textbf{Keywords:} #5\par}
-  \vspace{2pt}
+  \noindent{\small\textbf{Abstract:} #3\par}
+  \vspace{2.5pt}
+  \noindent{\small\textbf{Keywords:} #4\par}
+  \vspace{2.5pt}
   \noindent\textcolor{rulegray}{\rule{\linewidth}{0.5pt}}\par
-  \vspace{4pt}
+  \vspace{3.5pt}
 }
 
 % Ruled pseudocode environment modeled after Algorithm 1 / 2 in Arnau, Juan & Serra (2018)
 \newenvironment{icsoalg}[1]{%
   \begin{figure}[H]
-  \centering
   \footnotesize
-  \noindent\rule{\linewidth}{0.9pt}\par
-  \vspace{2pt}
-  \noindent\textbf{#1}\par
+  \noindent\textcolor{icsoblue}{\rule{\linewidth}{0.9pt}}\par
+  \vspace{1.5pt}
+  \noindent{\color{icsoblue}\textbf{#1}}\par
   \vspace{1pt}
-  \noindent\rule{\linewidth}{0.4pt}\par
-  \vspace{2pt}
-  \begin{enumerate}[label=\arabic*:,leftmargin=2.1em,itemsep=0.5pt,topsep=1pt]
+  \noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
+  \vspace{1.5pt}
+  \begin{enumerate}[label=\arabic*:,leftmargin=2.0em,itemsep=0.35pt,topsep=0.5pt]
 }{%
   \end{enumerate}
   \vspace{1pt}
-  \noindent\rule{\linewidth}{0.9pt}
+  \noindent\textcolor{icsoblue}{\rule{\linewidth}{0.8pt}}
   \end{figure}
 }
 
-\newcommand{\algkw}[1]{\textbf{#1}}
-\newcommand{\algcmt}[1]{\hfill{\color{icsogray}$\triangleright$ \textit{#1}}}
+\newcommand{\algkw}[1]{\textbf{\color{icsoblue}#1}}
+\newcommand{\algfn}[1]{\textsc{#1}}
+\newcommand{\algcmt}[1]{\hfill{\color{codecmt}$\triangleright$ \textit{#1}}}
+
+% Styled Python code listing environment for "Our Implementation" sections
+\lstdefinestyle{icsopython}{
+  language=Python,
+  basicstyle=\ttfamily\fontsize{7.4}{8.8}\selectfont,
+  keywordstyle=\bfseries\color{codekw},
+  commentstyle=\itshape\color{codecmt},
+  stringstyle=\color{codestr},
+  backgroundcolor=\color{codebg},
+  rulecolor=\color{icsoblue},
+  frame=tb,
+  framerule=0.6pt,
+  framesep=3pt,
+  numbers=left,
+  numberstyle=\tiny\color{codenum},
+  numbersep=6pt,
+  xleftmargin=1.5em,
+  framexleftmargin=1.2em,
+  xrightmargin=0.2em,
+  aboveskip=5pt,
+  belowskip=4pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=flexible,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=4,
+  morekeywords={self,True,False,None,as,with,yield,match,case,float,int,bool,list,tuple,set,dict,frozenset}
+}
+
+\lstnewenvironment{icsocode}[1][]{%
+  \endgraf\vspace{3pt}\noindent\minipage{\linewidth}%
+  \lstset{style=icsopython,#1}%
+}{%
+  \endminipage\endgraf\vspace{2pt}%
+}
 
 % Compact numbered bibliography matching MDPI
 \newenvironment{icsorefs}{%
-  \renewcommand{\refname}{\normalsize\bfseries References}%
+  \renewcommand{\refname}{\normalsize\bfseries\color{icsoblue} References}%
   \footnotesize
   \begin{thebibliography}{15}
-  \setlength{\itemsep}{1pt}
+  \setlength{\itemsep}{0.8pt}
   \setlength{\parskip}{0pt}
 }{%
   \end{thebibliography}

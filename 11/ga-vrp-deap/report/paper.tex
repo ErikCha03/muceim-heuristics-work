@@ -4,47 +4,53 @@
 \begin{document}
 
 \icsoheader
-  {Activity 27 (11 / Drive 13) --- Block A3 (incl.\ Optional CVRP Extension)}
+  {Activity 27 --- DEAP GA for VRP (incl.\ Optional CVRP Extension)}
   {Elitist Genetic Algorithms in DEAP for Balanced Multi-Vehicle Routing and Capacitated VRP (Prins Split)}
-  {11/ga-vrp-deap/}
-  {Extending single-tour TSP Genetic Algorithms to multi-vehicle routing requires an encoding that partitions customers across vehicles while remaining compatible with permutation-based crossover and mutation operators. Following Part~V of the course slides (\texttt{vrp.py} / \texttt{solve-vrp.py}), this paper first implements a clean, SOLID DEAP solver (\texttt{11/\allowbreak{}ga-vrp-deap/\allowbreak{}src/\allowbreak{}vrp\_\allowbreak{}deap.py}) for the uncapacitated min-max m-VRP on \texttt{bayg29} ($m = 3$, depot~$12$) using separator-token chromosomes and our shared elitist loop (\texttt{shared/\allowbreak{}ga/\allowbreak{}elitism.py}), where fine-tuning cuts the longest route from 762.0 (mean 808.7) to 705.0 (mean 733.3, $-9.3\%$) and total distance from 2,251.0 to 2,008.0 ($-10.8\%$). Second, we complete the \textbf{Optional Activity} from Slide~42 (\texttt{src/\allowbreak{}cvrp\_\allowbreak{}deap.py}): extending the DEAP engine to enforce customer demands and strict vehicle capacities (CVRP) via Prins's exact dynamic-programming Split decoder on CVRPLIB (\texttt{neo.lcc.uma.es}) benchmarks, achieving a 5.90\% average gap and outperforming deterministic Clarke \& Wright on \texttt{A-n32-k5} (838.37 vs.\ 843.69) and \texttt{B-n35-k5} (974.90 vs.\ 978.33).}
+  {Adapting TSP Genetic Algorithms to multi-vehicle routing requires a chromosome encoding that partitions customers among vehicles while staying compatible with permutation crossover and mutation. First, this paper implements an elitist DEAP Genetic Algorithm for the uncapacitated min-max Multi-Vehicle Routing Problem (m-VRP) on \texttt{bayg29} ($m = 3$, depot~$12$) using separator-token chromosomes, where hyperparameter fine-tuning reduces the longest route from 762.0 (mean 808.7) to 705.0 (mean 733.3, $-9.3\%$) and total distance from 2,251.0 to 2,008.0 ($-10.8\%$). Second, we complete the optional Capacitated VRP (CVRP) extension by pairing DEAP's permutation operators with Prins's exact dynamic-programming Split decoder and intra-route 2-opt polishing across four CVRPLIB benchmarks, obtaining a 5.90\% average gap and outperforming deterministic Clarke \& Wright on \texttt{A-n32-k5} (838.37 vs.\ 843.69) and \texttt{B-n35-k5} (974.90 vs.\ 978.33).}
   {multi-vehicle routing problem; CVRP; genetic algorithms; DEAP; Prins split; optional activity; fine-tuning}
 
-\section{Introduction}
+\section{Introduction and Problem Formulation}
 
-Real-world fleet dispatching often seeks not only to minimize total distance traveled, but also to \emph{balance} route durations across vehicles so that all deliveries finish as early as possible (the min-max Multi-Vehicle Routing Problem, or m-VRP)~\cite{wirsansky2020,caceres2014}. Because m-VRP requires jointly solving a clustering problem (assigning customers to vehicles) and $m$ coupled TSP subproblems, exact formulations scale poorly and evolutionary metaheuristics offer an attractive, flexible alternative.
+Fleet dispatchers frequently seek not only short aggregate travel distance, but also balanced route durations so all vehicles complete deliveries as early as possible (the min-max m-VRP)~\cite{wirsansky2020,caceres2014}. On a symmetric graph $G = (V, E)$ with $|V| = n$ nodes (here \texttt{bayg29}, $n = 29$), central depot $d = 12$, and $m = 3$ vehicles, we partition $V \setminus \{d\}$ into $m$ depot-anchored routes $R_1, \dots, R_m$.
 
-In Part~V of the Genetic Algorithms module, an elegant chromosome trick adapts standard TSP permutation operators directly to m-VRP: appending $m - 1$ virtual separator indices ($\ge n$) to the $n$-node permutation automatically splits any permutation into $m$ routes without altering \texttt{cxOrdered} or \texttt{mutShuffle\-Indexes}. This paper implements this architecture under Clean Code/SOLID principles, reproduces the slide benchmark on \texttt{bayg29} ($m = 3$, depot~$12$), and demonstrates substantial quality gains via systematic parameter fine-tuning.
+To reuse DEAP's permutation operators (\texttt{cxOrdered}, \texttt{mutShuffleIndexes}) without repair, each chromosome is a permutation of length $L = n + m - 1$ containing integers $\{0, \dots, n + m - 2\}$. During decoding (Algorithm~1), virtual separator indices $g \ge n$ split the permutation into $m$ contiguous routes, while depot index $d$ is omitted from interior positions and attached to every route's endpoints. Min-max fitness with total-distance tie-breaking is $F(\pi) = \max_k \text{dist}(R_k) + 0.01 \sum_k \text{dist}(R_k)$.
 
-\section{Problem Description and Separator Chromosome Encoding}
-
-Given a symmetric graph $G = (V, E)$ with $|V| = n$ nodes (here \texttt{bayg29}, $n = 29$), a designated central depot $d \in V$ ($d = 12$), and $m = 3$ homogeneous vehicles, we seek $m$ routes $R_1, \dots, R_m$ starting and ending at $d$ that partition $V \setminus \{d\}$. Each route's distance is $\text{dist}(R_k) = D[d, v_1] + \sum_{j=1}^{|R_k|-1} D[v_j, v_{j+1}] + D[v_{|R_k|}, d]$.
-
-\textbf{Separator encoding:} Each chromosome is a permutation of length $L = n + m - 1$ containing integers $\{0, \dots, n + m - 2\}$. During decoding (\texttt{Uncapacitated\-VRP\-Problem.get\_\allowbreak{}routes}), integers $\ge n$ act as route delimiters (for $n = 29, m = 3$, indices 29 and 30 split the permutation into three contiguous sublists), while depot index~$12$ is omitted from interior positions and prepended/appended to every non-empty route. To minimize the longest route while breaking ties in favor of shorter total fleet distance, fitness is defined as:
-\begin{equation}
-  F(\pi) = \max_{k=1,\dots,m} \text{dist}(R_k) + 0.01 \sum_{k=1}^m \text{dist}(R_k).
-\end{equation}
-
-\begin{icsoalg}{Algorithm 1. Separator-Encoded Elitist DEAP GA for Balanced m-VRP.}
-  \item \algkw{procedure} \textsc{DecodeAndEvaluate}($\pi, n, d, D$)
+\begin{icsoalg}{Algorithm 1. Separator-Encoded Elitist DEAP GA Decoder for Balanced m-VRP.}
+  \item \algkw{procedure} \algfn{DecodeAndEvaluateMVRP}($\pi, n, d, D$)
   \item \quad $\mathcal{R} \leftarrow []$; \; $r_{\text{curr}} \leftarrow []$
   \item \quad \algkw{for each} gene $g \in \pi$ \algkw{do}
   \item \quad\quad \algkw{if} $g \ge n$ \algkw{then} append $r_{\text{curr}}$ to $\mathcal{R}$; \; $r_{\text{curr}} \leftarrow []$ \algcmt{Virtual separator splits routes}
-  \item \quad\quad \algkw{else if} $g \neq d$ \algkw{then} append $g$ to $r_{\text{curr}}$ \algcmt{Depot $d$ added at start/end of every route}
+  \item \quad\quad \algkw{else if} $g \neq d$ \algkw{then} append $g$ to $r_{\text{curr}}$ \algcmt{Depot $d$ prepended/appended to each route}
   \item \quad\quad \algkw{end if}
   \item \quad \algkw{end for}
   \item \quad append $r_{\text{curr}}$ to $\mathcal{R}$; \; compute $Z_{\max} = \max_k \text{dist}(R_k)$ and $Z_{\text{tot}} = \sum_k \text{dist}(R_k)$
-  \item \quad \algkw{return} $Z_{\max} + 0.01 \cdot Z_{\text{tot}}$ \algcmt{Minimized by \texttt{eaSimple\-With\-Elitism} with \texttt{cxOrdered}}
+  \item \quad \algkw{return} $Z_{\max} + 0.01 \cdot Z_{\text{tot}}$ \algcmt{Minimized via \texttt{ea\_simple\_with\_elitism} + \texttt{cxOrdered}}
   \item \algkw{end procedure}
 \end{icsoalg}
 
-\section{Computational Experiments and Fine-Tuning Analysis}
+\section{Our Implementation}
 
-We evaluated four hyperparameter configurations across three independent seeds ($\{10, 20, 30\}$) on \texttt{bayg29} ($m = 3, d = 12$): the baseline configuration from the slides (\texttt{base\_\allowbreak{}slides}: $P = 200, G = 200, p_c = 0.90, p_m = 0.20, k = 2, H = 20$) and three progressively tuned variants exploring larger populations ($P \in \{350, 400\}$), longer evolution ($G = 300$), higher selection pressure ($k = 3$), and stronger mutation ($p_m \in \{0.25, 0.30\}$). Table~\ref{tab:vrp_deap} and Figure~\ref{fig:vrp_deap_conv} summarize all results.
+Both our uncapacitated m-VRP solver (\texttt{DEAPVRPSolver}) and our optional CVRP solver (\texttt{DEAPCVRPSolver}) reuse the shared elitist DEAP loop and keep chromosomes strictly as valid permutations so standard \texttt{cxOrdered} and \texttt{mutShuffleIndexes} never produce malformed individuals. Listing~1 presents our separator-token m-VRP route decoder, while Listing~2 in Section~4 details the exact dynamic-programming Split decoder for hard vehicle capacities.
+
+\begin{icsocode}[caption={Separator-token route decoder for the uncapacitated min-max m-VRP.}]
+def get_routes(indices: list[int], n: int, depot: int) -> list[list[int]]:
+    routes, curr = [], []
+    for val in indices:
+        if val >= n:
+            routes.append(curr); curr = []
+        elif val != depot:
+            curr.append(val)
+    routes.append(curr)
+    return routes
+\end{icsocode}
+
+\section{Computational Experiments: m-VRP Fine-Tuning}
+
+Four hyperparameter configurations were evaluated over three seeds ($\{10, 20, 30\}$) on \texttt{bayg29} ($m = 3, d = 12$). Table~\ref{tab:vrp_deap} and Figure~\ref{fig:vrp_deap_conv} summarize the results.
 
 \begin{table}[H]
 \centering
-\caption{Hyperparameter fine-tuning of DEAP m-VRP on \texttt{bayg29} ($m = 3$ vehicles, depot $= 12$, 3 seeds per configuration).}
+\caption{Hyperparameter fine-tuning of DEAP m-VRP on \texttt{bayg29} ($m = 3$, depot $= 12$, 3 seeds per configuration).}
 \label{tab:vrp_deap}
 \footnotesize
 \begin{tabular}{lrrrrrrrrr}
@@ -59,31 +65,48 @@ We evaluated four hyperparameter configurations across three independent seeds (
 \end{tabular}
 \end{table}
 
-Three main conclusions arise from the fine-tuning experiments:
-\begin{enumerate}
-  \item \textbf{Selection pressure vs.\ exploration balance:} Increasing population and generations alone (\texttt{tuned\_\allowbreak{}pop350\_\allowbreak{}gen300}, $k = 2$) gives a modest 2.1\% mean improvement (808.7 $\rightarrow$ 791.7). Raising tournament size to $k = 3$ alongside moderate mutation $p_m = 0.25$ (\texttt{tuned\_\allowbreak{}pop350\_\allowbreak{}tourn3}) delivers the sharpest jump: best max-route drops from \textbf{762.0 to 705.0} ($-7.5\%$), mean max-route drops from \textbf{808.7 to 733.3} ($-9.3\%$), and total fleet distance falls from \textbf{2,251.0 to 2,008.0} ($-10.8\%$).
-  \item \textbf{Over-mutation penalty:} Pushing mutation further to $p_m = 0.30$ while lowering crossover to $p_c = 0.85$ (\texttt{tuned\_\allowbreak{}pop400\_\allowbreak{}mut30}) disrupts promising route partitions, degrading mean max-distance back to 789.7 despite a larger population ($P = 400$).
-  \item \textbf{Spatial balance and convergence:} Figure~\ref{fig:vrp_deap_conv} (left) confirms that elitism yields smooth monotonic descent with most gains achieved in the first 150--220 generations, while Figure~\ref{fig:vrp_deap_conv} (right) shows three spatially coherent, well-balanced petals radiating from central depot~$12$.
-\end{enumerate}
+Increasing population and generations alone yields only a 2.1\% mean max-route gain (808.7 $\rightarrow$ 791.7), whereas raising tournament pressure ($k = 3$) alongside moderate mutation ($p_m = 0.25$) drops best max-route from \textbf{762.0 to 705.0} ($-7.5\%$), mean max-route from \textbf{808.7 to 733.3} ($-9.3\%$), and total fleet distance from \textbf{2,251.0 to 2,008.0} ($-10.8\%$). Pushing mutation to $p_m = 0.30$ while lowering crossover ($p_c = 0.85$) disrupts coherent route partitions and degrades mean performance back to 789.7.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.52\linewidth]{../figures/ga_vrp_convergence.png}
+  \includegraphics[width=0.48\linewidth]{../figures/ga_vrp_convergence.png}
   \hfill
-  \includegraphics[width=0.45\linewidth]{../figures/routes_bayg29_mvrp.png}
-  \caption{Left: min/mean fitness convergence of \texttt{base\_\allowbreak{}slides} vs.\ \texttt{tuned\_\allowbreak{}pop350\_\allowbreak{}tourn3} on \texttt{bayg29}. Right: best balanced 3-vehicle plan (max route 705.0, total 2,008.0).}
+  \includegraphics[width=0.43\linewidth]{../figures/routes_bayg29_mvrp.png}
+  \caption{Left: min/mean fitness convergence of \texttt{base\_slides} vs.\ \texttt{tuned\_pop350\_tourn3} on \texttt{bayg29}. Right: balanced 3-vehicle solution (max route 705.0, total distance 2,008.0).}
   \label{fig:vrp_deap_conv}
 \end{figure}
 
-\section{Optional Activity: Capacitated VRP (CVRP) Extension with DEAP and Prins Split}
+\section{Optional Activity: Capacitated VRP (CVRP) Extension with Prins Split}
 
-Fulfilling the optional CVRP extension on Slide~42 (and its CVRPLIB benchmark link \texttt{neo.lcc.uma.es}), we implemented \texttt{DEAPCVRPSolver} (\texttt{11/\allowbreak{}ga-vrp-deap/\allowbreak{}src/\allowbreak{}cvrp\_\allowbreak{}deap.py}) reusing \texttt{shared/\allowbreak{}ga/\allowbreak{}elitism.py} and \texttt{shared/\allowbreak{}vrp/\allowbreak{}models.py}. Rather than penalizing capacity violations via fragile soft Lagrange terms, each chromosome remains a pure customer permutation $\{1, \dots, n\}$ compatible with DEAP's \texttt{cxOrdered} and \texttt{mutShuffleIndexes}, decoded optimally into 100\% capacity-feasible routes ($\sum_{i \in r} d_i \le Q$) via Prins's dynamic-programming \textsc{Split} algorithm~\cite{prins2004}, followed by intra-route 2-opt polishing on the Hall-of-Fame incumbent ($P = 260, G = 280, p_c = 0.90, p_m = 0.25, k = 3$, seed~42). Table~\ref{tab:cvrp_deap_opt} and Figure~\ref{fig:vrp_deap} summarize the CVRP results.
+Rather than penalizing capacity violations with fragile penalty multipliers, \texttt{DEAPCVRPSolver} maps each giant-tour permutation $\{0,\dots,n_c-1\}$ to customer IDs $\{1,\dots,n_c\}$ and runs Prins's exact dynamic-programming \textsc{Split}~\cite{prins2004} (Listing~2), guaranteeing 100\% capacity feasibility at every fitness evaluation, followed by intra-route 2-opt on the best Hall-of-Fame tour. Benchmarking ($P = 260, G = 280, p_c = 0.90, p_m = 0.25, k = 3$, seed~42) on four CVRPLIB instances against deterministic CWS (Table~\ref{tab:cvrp_deap_opt} and Figure~\ref{fig:vrp_deap}) achieves a \textbf{5.90\%} mean gap and beats deterministic CWS on both \texttt{A-n32-k5} (838.37 vs.\ 843.69) and \texttt{B-n35-k5} (974.90 vs.\ 978.33).
+
+\begin{icsocode}[caption={Optional Activity: Prins's exact dynamic-programming \textsc{Split} decoder for capacity-feasible CVRP routes.}]
+def split_giant_tour(instance: CVRPInstance, giant_tour: list[int]) -> tuple[float, list[list[int]]]:
+    n, dm, dem, cap = len(giant_tour), instance.dist_matrix, instance.demands, instance.capacity
+    v, pred = [float("inf")] * (n + 1), [0] * (n + 1)
+    v[0] = 0.0
+    for i in range(n):
+        load, cost = 0, 0.0
+        for j in range(i, n):
+            c = giant_tour[j]; load += int(dem[c])
+            if load > cap: break
+            prev_c = giant_tour[j - 1]
+            cost = (float(dm[0, c] + dm[c, 0]) if i == j
+                    else cost - float(dm[prev_c, 0]) + float(dm[prev_c, c] + dm[c, 0]))
+            if v[i] + cost < v[j + 1]:
+                v[j + 1], pred[j + 1] = v[i] + cost, i
+    routes, idx = [], n
+    while idx > 0:
+        routes.append(giant_tour[pred[idx]:idx]); idx = pred[idx]
+    return v[n], list(reversed(routes))
+\end{icsocode}
 
 \begin{table}[H]
 \centering
-\caption{Optional Activity: DEAP CVRP (Prins Split + Elitism) vs.\ Deterministic CWS across four CVRPLIB (\texttt{neo.lcc.uma.es}) benchmarks.}
+\caption{Optional Activity: DEAP CVRP (Prins Split + Elitism) vs.\ Deterministic CWS on four CVRPLIB benchmarks.}
 \label{tab:cvrp_deap_opt}
 \footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lrrrrrrrrr}
 \toprule
 \textbf{Instance} & \textbf{Cust.} & $Q$ & \textbf{BKS} & \textbf{CWS Cost} & \textbf{CWS Gap\%} & \textbf{DEAP-CVRP} & \textbf{Routes} & \textbf{DEAP Gap\%} & \textbf{ms} \\
@@ -100,14 +123,14 @@ Fulfilling the optional CVRP extension on Slide~42 (and its CVRPLIB benchmark li
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.56\linewidth]{../figures/cvrp_deap_A-n32-k5.png}
-  \caption{Optional Activity: 5-vehicle capacity-feasible CVRP solution on \texttt{A-n32-k5} obtained by \texttt{DEAPCVRPSolver} with Prins Split (cost 838.37, 6.93\% gap, beating deterministic CWS at 843.69).}
+  \includegraphics[width=0.45\linewidth]{../figures/cvrp_deap_A-n32-k5.png}
+  \caption{Optional Activity: 5-vehicle capacity-feasible CVRP solution on \texttt{A-n32-k5} from DEAP with Prins Split (cost 838.37, 6.93\% gap, beating deterministic CWS at 843.69).}
   \label{fig:vrp_deap}
 \end{figure}
 
 \section{Conclusions}
 
-Separator-token encoding allows direct reuse of DEAP's TSP operators for uncapacitated m-VRP, where fine-tuning improves average route balance by 9.3\% and total fleet distance by 10.8\% in under 2~s. In the optional CVRP extension, combining DEAP with Prins's exact Split decoder enforces hard vehicle capacities with zero infeasible individuals, achieving a 5.90\% average gap across four CVRPLIB instances and outperforming deterministic CWS on \texttt{A-n32-k5} and \texttt{B-n35-k5}.
+Separator-token encoding adapts DEAP's TSP permutation operators cleanly to balanced m-VRP, where fine-tuning improves mean route balance by 9.3\% and total distance by 10.8\% under 2~s. Pairing DEAP with Prins's exact Split decoder extends the framework to hard vehicle capacities with zero infeasible individuals, beating deterministic CWS on \texttt{A-n32-k5} and \texttt{B-n35-k5}.
 
 \begin{icsorefs}
   \bibitem{wirsansky2020} Wirsansky, E. \textit{Hands-On Genetic Algorithms with Python}; Packt Publishing: Birmingham, UK, 2020.
