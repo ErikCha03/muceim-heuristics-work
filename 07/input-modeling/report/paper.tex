@@ -1,0 +1,89 @@
+\documentclass[9.5pt]{article}
+\usepackage{../../../shared/paper/icso_paper}
+\seticsoauthor{Erik Chao}
+
+\begin{document}
+
+\icsoheader
+  {Activity 17 (07) --- Block B2}
+  {Input Modeling for Simulation: A Summary of Biller and Nelson (2002) and Law (2011) and a Fitting Experiment with Observations Generated in Excel}
+  {A simulation model is only as good as the probability distributions that feed it. This paper summarizes two Winter Simulation Conference tutorials on input modeling, Biller and Nelson (2002), which answers the ten questions new users ask most often, and Law (2011), which proposes a three-activity procedure to select a distribution, and then carries out the experiment of the activity. Fifty observations of a normal $(50,10)$, an exponential (mean 4) and a lognormal $(2,0.5)$ distribution were generated in Microsoft Excel with \texttt{RAND()} and inverse-CDF formulas, frozen as values, and fitted in Python (\texttt{07/\allowbreak{}input-modeling/}) with six maximum-likelihood candidates ranked by AIC, Kolmogorov--Smirnov (KS) and Anderson--Darling (AD) statistics, with parametric-bootstrap $p$-values. The lognormal sample is correctly identified (AD $p=0.64$); for the exponential sample the Weibull, the exponential and the gamma are within \textbf{0.30} AIC units, and for the normal sample the Weibull beats the normal (AIC 374.3 vs.\ 376.9) because the sample is left-skewed (skewness $-0.54$). Both outcomes illustrate warnings of the readings: with 50 observations the ``best fit'' is not the true family, and flexible families win. We also verify numerically two examples of the papers and find that Biller and Nelson's expected loss of \$3{,}500 under a uniform life model should be \textbf{\$250}.}
+  {input modeling; distribution fitting; maximum likelihood; goodness of fit; Anderson--Darling; simulation}
+
+\section{Introduction}
+
+Every stochastic simulation needs a model for each random input: interarrival, service, repair or travel times, demands, failures. White and Ingalls~\cite{white2015} show how a DES uses these inputs; this activity studies how to choose them. Biller and Nelson~\cite{biller2002} and Law~\cite{law2011} are two complementary tutorials on the topic. Our contributions are: \emph{(i)} a summary and a critical comment of both papers; \emph{(ii)} the experiment of the activity, with the data generated in Excel and fitted with a reusable Python module (\texttt{shared/\allowbreak{}algorithms/\allowbreak{}simulation/\allowbreak{}fitting.py}); and \emph{(iii)} a numerical check of two examples of the readings.
+
+\section{Summary of the Readings}
+
+\textbf{Biller and Nelson (2002), \emph{Answers to the Top Ten Input Modeling Questions}.} The paper is a list of questions and answers. \emph{Why use input models?} Because plugging in mean values hides the risk: a component with a mean life of two years, sold for \$1{,}000 with a \$5{,}000 penalty for failure within one year, looks profitable, but loses \$967 on average under an exponential life. \emph{Does the model matter?} Yes; matching the mean is not enough, and input-model error, unlike output estimation error, cannot be reduced by more replications. \emph{Why not reuse the data?} A fitted model fills gaps, represents tails that a small sample misses, and can be changed to study new scenarios, but dependent or nonstationary data cannot be resampled naively. \emph{Why so many distributions?} Because physical processes suggest families: sums of times give normal ones and minima of failure times give Weibull ones, and nested families (exponential, Erlang, gamma) mean that automatic fitting prefers the most flexible member. \emph{What is a good fit?} Goodness-of-fit (GOF) tests are only advisory: with much data any model is rejected, with little data any model is accepted; $p$-values above 0.10 support the choice; graphs must be used, preferably Q-Q plots, because histograms depend on the cell width. \emph{Why not take the ``best fit''?} Rankings depend on the summary measure, ignore the physics, and ``you are smarter than the software''. The last questions cover dependence (time series, random vectors, which must not be ignored), nonstationary arrivals (nonhomogeneous Poisson processes), reuse of data through the empirical CDF, and the case without data: use expert opinion, prefer the triangular to the uniform distribution, and check the sensitivity of the outputs.
+
+\textbf{Law (2011), \emph{How to Select Simulation Input Probability Distributions}.} Law starts with three real data sets (machine times, repair times, bank interarrival times), all right-skewed: ``the greatest application of the normal distribution is writing statistics books''. Two pitfalls follow. Replacing a distribution by its mean: a queue with mean interarrival time 1 and mean service time 0.99 has a long-run mean delay of about 98 with exponential times, and 0 with constant times. Using the wrong distribution: a normal instead of the right Weibull for 98 service times overestimates the mean delay by 23\%. With data, one can fit a theoretical distribution or use a piecewise-linear empirical distribution, which cannot produce values outside the sample range; the theoretical one is preferred when it fits. The selection then has three activities: \emph{(I)} hypothesize families from summary statistics (mean versus median, coefficient of variation equal to 1 for the exponential, skewness) and histograms with several widths; \emph{(II)} estimate the parameters by maximum likelihood (for the exponential, the sample mean); and \emph{(III)} judge the fit with density-histogram plots, distribution-function-difference plots and GOF tests, illustrated with an equiprobable chi-square test. Without data, a triangular distribution built from the expert's minimum, mode and maximum is recommended.
+
+\textbf{Comment.} Biller and Nelson's paper is the more useful one for a practitioner: it explains why GOF tests are weak, a point rarely made so clearly, and covers dependence and the case without data; its weaknesses are the absence of examples (they were left for the oral presentation) and an arithmetic error that we report in Section~4. Law's paper is more procedural and pedagogical, with real data and a rigorous step-by-step method, but it presents only the chi-square test, whose result depends on the intervals, and it relies on the commercial tool of the author; it also says nothing about estimated parameters invalidating the standard KS critical values, which is why we use bootstrap $p$-values below.
+
+\section{Fitting Experiment with Observations Generated in Excel}
+
+\textbf{Data generation.} Following the activity, the data were generated in Excel, driven through its COM interface by \texttt{src/\allowbreak{}generate\_\allowbreak{}observations.ps1} (Figure~\ref{fig:excel}). The sheet \emph{Generator} contains the parameters (yellow cells) and 50 rows of inverse-transform formulas, $\mathrm{NORM.INV}(\mathrm{RAND}(),\mu,\sigma)$, $-\theta\ln(1-\mathrm{RAND}())$ and $\mathrm{LOGNORM.INV}(\mathrm{RAND}(),\mu_l,\sigma_l)$; the Excel installation is in Spanish, so the screenshot shows \texttt{ALEATORIO} and \texttt{INV.NORM}. Because \texttt{RAND()} is volatile, one draw was frozen with \emph{Paste Special --- Values} in the sheet \emph{Data}, where Excel also computes summary statistics; Python reads that sheet (\texttt{results/\allowbreak{}observations.xlsx}) and its statistics coincide with Excel's to four decimals.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.49\linewidth]{../figures/excel_generator.png}\hfill
+  \includegraphics[width=0.49\linewidth]{../figures/excel_data.png}
+  \caption{Excel screenshots (first 15 of 50 rows). Left: sheet \emph{Generator} in formula view. Right: sheet \emph{Data} with the frozen values and the statistics computed by Excel.}
+  \label{fig:excel}
+\end{figure}
+
+\textbf{Fitting.} Six families were fitted by maximum likelihood with \texttt{scipy}: normal, lognormal, exponential, gamma, Weibull (positive families with location 0) and uniform. Each fit gets its log-likelihood, AIC $=2k-2\ln L$, KS and AD statistics, and $p$-values from a parametric bootstrap with 1{,}000 samples (data are simulated from the fitted model and the model is refitted, so the estimation of the parameters is taken into account). Table~\ref{tab:fits} shows the three best candidates per sample, and Figure~\ref{fig:fits} the fitted densities.
+
+\begin{table}[H]
+\centering
+\caption{Three best candidates by AIC for each sample of 50 observations (bootstrap $p$-values, 1{,}000 samples). Full ranking in \texttt{results/fits.csv}.}
+\label{tab:fits}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llllrrrrr}
+\toprule
+\textbf{Sample (true model)} & \textbf{Rank} & \textbf{Candidate} & \textbf{MLE parameters} & \textbf{AIC} & \textbf{KS} & \textbf{$p_{\text{KS}}$} & \textbf{AD} & \textbf{$p_{\text{AD}}$} \\
+\midrule
+Normal $(50, 10)$       & 1 & Weibull     & shape 6.138, scale 55.830   & 374.32 & 0.061 & 0.92 & 0.198 & 0.89 \\
+                        & 2 & Normal      & $\mu$ 51.817, $\sigma$ 10.079 & 376.94 & 0.086 & 0.47 & 0.403 & 0.36 \\
+                        & 3 & Gamma       & shape 23.074, scale 2.246   & 382.27 & 0.116 & 0.09 & 0.803 & 0.04 \\
+\midrule
+Exponential (mean 4)    & 1 & Weibull     & shape 1.183, scale 5.272    & 262.47 & 0.122 & 0.05 & 0.546 & 0.16 \\
+                        & 2 & Exponential & mean 4.982                  & 262.58 & 0.122 & 0.18 & 0.888 & 0.16 \\
+                        & 3 & Gamma       & shape 1.285, scale 3.877    & 262.77 & 0.112 & 0.14 & 0.505 & 0.22 \\
+\midrule
+Lognormal $(2, 0.5)$    & 1 & Lognormal   & $\mu_l$ 1.989, $\sigma_l$ 0.460 & 267.20 & 0.074 & 0.74 & 0.291 & 0.64 \\
+                        & 2 & Gamma       & shape 4.994, scale 1.624    & 267.75 & 0.080 & 0.59 & 0.312 & 0.58 \\
+                        & 3 & Weibull     & shape 2.335, scale 9.183    & 271.37 & 0.101 & 0.20 & 0.523 & 0.20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{../figures/fits.png}
+  \caption{Histograms of the three Excel samples with the densities of their three best fits by AIC.}
+  \label{fig:fits}
+\end{figure}
+
+\textbf{Discussion.} The lognormal sample is recovered: it ranks first, with parameters close to the true ones (1.989 and 0.460 vs.\ 2 and 0.5) and high $p$-values. The other two samples are instructive. For the exponential sample the Weibull (shape 1.18), the exponential and the gamma are within 0.30 AIC units, i.e.\ statistically indistinguishable; since the exponential is the special case of both with shape 1, the extra parameter buys almost no likelihood, and AIC barely prefers the more flexible family, exactly the behavior Biller and Nelson predict. The fitted mean, 4.98, is 1.7 standard errors above the true 4: 50 observations carry this much sampling error. For the normal sample, the Weibull wins by 2.6 AIC units because this particular sample is left-skewed (skewness $-0.54$), a shape a Weibull with shape 6 can follow; the normal is nevertheless accepted by both tests ($p_{\text{KS}}=0.47$, $p_{\text{AD}}=0.36$), while the gamma and the lognormal, which are right-skewed, are rejected by AD at 5\%. The lesson is that of both readings: tests and criteria only rule out clearly wrong models, and the final choice must use the physics of the process (here, a symmetric measurement would be modeled as normal) and the Q-Q plots, which we also produce (\texttt{figures/\allowbreak{}qq\_best.png}). The textbook KS $p$-values, which assume known parameters, are much too lenient: for the lognormal fitted to the normal sample they give 0.33 instead of the bootstrap 0.03, and for the normal fit 0.82 instead of 0.47.
+
+\section{Numerical Check of Two Examples of the Readings}
+
+\textbf{Reliability contract (Biller and Nelson).} Profit is $1000-5000\,P(T<1)$. For an exponential life with mean 2, $P(T<1)=1-e^{-1/2}=0.3935$, so the expected profit is $-\$967.35$ (Monte Carlo with $10^6$ lives: $-\$969.19$), as stated in the paper. For the uniform life on $[0,4]$, however, $P(T<1)=0.25$ and the expected profit is $-\$250$ (Monte Carlo: $-\$255.64$), not the $-\$3{,}500$ printed in the paper. The authors' point survives, the uniform model gives a very different answer, but in the opposite direction: it underestimates the loss and would lead to \emph{underpricing}, not overpricing, the component.
+
+\textbf{Mean-value pitfall (Law).} With exponential times and $\rho=0.99$, the analytical mean delay is $\rho\,E[S]/(1-\rho)=98.01$. Ten replications of $2\times10^6$ customers with Lindley's recursion (\texttt{shared/\allowbreak{}algorithms/\allowbreak{}simulation/\allowbreak{}queues.py}) give 98.02, with a 95\% confidence interval of [87.93, 108.11], whose width shows how slowly a queue so close to saturation converges; with constant times the delay is exactly 0. Both checks are in \texttt{results/\allowbreak{}reading\_\allowbreak{}checks.csv}.
+
+\section{Conclusions}
+
+The two tutorials agree on the essentials: never replace a distribution by its mean, use the physics of the process, fit by maximum likelihood, and treat GOF tests as one piece of evidence among others. Our experiment with 50 Excel-generated observations per distribution confirms this: only one of the three true families was ranked first, the others lost to more flexible or nested families by small AIC margins, yet the true models were never rejected by the bootstrap tests. With samples of this size the choice of family must be justified by the process, not by a ranking. Code: \texttt{07/\allowbreak{}input-modeling/} and \texttt{shared/\allowbreak{}algorithms/\allowbreak{}simulation/}.
+
+\begin{icsorefs}
+  \bibitem{biller2002} Biller, B.; Nelson, B.L. Answers to the top ten input modeling questions. In \textit{Proceedings of the 2002 Winter Simulation Conference}; IEEE: Piscataway, NJ, USA, 2002; pp.\ 35--40.
+  \bibitem{law2011} Law, A.M. How to select simulation input probability distributions. In \textit{Proceedings of the 2011 Winter Simulation Conference}; IEEE: Piscataway, NJ, USA, 2011; pp.\ 1389--1402.
+  \bibitem{white2015} White, K.P.; Ingalls, R.G. Introduction to simulation. In \textit{Proceedings of the 2015 Winter Simulation Conference}; IEEE: Piscataway, NJ, USA, 2015; pp.\ 1741--1755.
+\end{icsorefs}
+
+\end{document}

@@ -1,0 +1,107 @@
+\documentclass[9.5pt]{article}
+\usepackage{../../../shared/paper/icso_paper}
+\seticsoauthor{Erik Chao}
+
+\begin{document}
+
+\icsoheader
+  {Activity 25 (12) --- Block B1}
+  {A DEAP Genetic Algorithm for Portfolio Optimization: Reproduction of the Course Code, Comparison with the Exact QP and Applications}
+  {The portfolio optimization problem (POP) chooses asset weights that minimize the risk (variance) of a portfolio subject to a minimum expected return. We reproduce \texttt{POP\_GA\_DEAP.py} of the course, a DEAP genetic algorithm (GA) with real-coded weights, a fixed penalty per violated constraint and a restart of the population every 10 generations, on the two three-asset datasets of the course, and compare it with the exact quadratic program (QP) solved with OSQP. Over 30 seeds the GA never returns an infeasible portfolio, but it is not precise: its mean risk is 3.4\% and 1.3\% above the exact optimum (best seeds: 0.64\% and 0.38\%) and only 3\% and 33\% of the runs fall within 1\% of it, after 5--8~s per run against 2~ms for the QP. We also fix a bug of the restart code (the re-drawn gene mutation rate is never used) and survey applications of portfolio optimization.}
+  {portfolio optimization; genetic algorithm; DEAP; penalty function; quadratic programming; applications}
+
+\section{Introduction}
+
+Mean--variance portfolio selection~\cite{markowitz1952} is the classical example of a convex QP that can nevertheless be attacked with metaheuristics when the real-world constraints (cardinality, quantities, transaction costs) make it hard~\cite{kizys2019,beasley2013}. The course proposes a GA written with DEAP~\cite{fortin2012} as a first step. We (i) reproduce its code with output from our own runs, (ii) compare it on both datasets over 30 seeds with the exact optimum of the QP solver OSQP~\cite{stellato2020} (Activity~1), (iii) fix one bug of the restart scheme and (iv) survey applications of portfolio optimization.
+
+\section{Problem Description}
+
+For $n$ assets with expected returns $r_i$ and covariances $\sigma_{ij}$, the model of the slides (slide 46) is
+\begin{equation*}
+\min_{x}\ \sum_{i=1}^{n}\sum_{j=1}^{n}x_ix_j\sigma_{ij}\quad\text{s.t.}\quad \sum_i x_i\le 1,\quad \sum_i r_ix_i\ge r_{\min},\quad x_i\ge 0,
+\end{equation*}
+where the budget is $1$ (the slides print 1000) and $x_i$ is the fraction invested in asset $i$. The target $r_{\min}$ selects one point of the efficient frontier; the risk is the variance $x^{\top}\Sigma x$, as in the reference values of the data files. The two datasets have $n=3$ assets: \texttt{rpop\_data\_1} (from the LINGO manual) has gross returns $r=(1.089,1.214,1.235)$ and target 1.15, and \texttt{rpop\_data\_2} (from JuMP) has $r=(0.026,0.008,0.074)$ and target 0.05. Each file lists its reference optimum (risk 0.02241375 at $x=(0.5301,0.3564,0.1135)$ and 0.022634 at $x=(0.4970,0,0.5030)$), which checks our exact QP.
+
+\section{Proposed Methodology}
+
+\textbf{Code walkthrough (\texttt{src/pop\_ga\_deap.py}).} \emph{Data:} comment lines (\texttt{\#}) are skipped, then the target return, the vector of returns and the covariance rows are read (a new parser in \texttt{shared/algorithms/portfolio}). \emph{Parameters:} 1000 generations, restart interval 10, population 300, crossover probability 0.7, mutation probability 0.2 per individual and 0.2 per gene, tournament size 3, Hall of Fame (HoF) size 2 and penalty 100. \emph{Encoding:} an individual is a list of $n$ real genes in $[0,1]$ (the weights, \texttt{random.uniform(0,1)}); the phenotype is the portfolio itself, so no decoding is needed. \emph{Fitness:} \texttt{evaluate\_portfolio} computes the return $r^{\top}x$ and the risk $x^{\top}\Sigma x$ and counts three soft constraints: $\sum x_i>1$, $r^{\top}x<r_{\min}$ and any weight outside $[0,1]$; the fitness is $x^{\top}\Sigma x+100\cdot(\text{number of violated constraints})$, minimized (\texttt{weights=(-1.0,)}). Since risks are about 0.02, a violation costs thousands of times more than any risk difference, so feasible individuals always win a tournament against infeasible ones; the penalty does not depend on the size of the violation. \emph{Operators:} two-point crossover, Gaussian mutation ($\mu=0$, $\sigma=0.2$, gene probability 0.2) and tournament selection. \emph{Evolution:} \texttt{eaSimple} is called with \texttt{ngen=1} inside a loop so that every 10th generation the population is replaced by 298 new random individuals plus the 2 HoF members, and the crossover rate ($U(0.5,1)$), the mutation rate ($U(0,0.5)$) and the gene mutation rate ($U(0,0.5)$) are drawn again. The best fitness of each generation is stored (Algorithm~1).
+
+\textbf{Fixes.} (1) \emph{Restart bug:} \texttt{toolbox.register("mutate", \dots, indpb=gene\_mutation\_rate)} copies the value at registration time, so the new \texttt{gene\_mutation\_rate} of each restart never reaches the operator and stays at 0.2. We register \texttt{mutate} again after each restart (\texttt{rebind\_gene\_rate=True}); the switch \texttt{False} reproduces the slide behaviour, and \texttt{main.py} runs both. (2) \emph{Seeds:} DEAP uses Python's global \texttt{random} and the restart parameters \texttt{np.random}; both are seeded at the start of each run. (3) The creator classes are renamed (no clash with other DEAP exercises) and \texttt{plt.show()} returns statistics. Every run is validated (constraints checked, fitness recomputed); a \texttt{PopGASolver} adapter follows the \texttt{Solver} protocol. The exact optimum is \texttt{MarkowitzFrontierSolver} with OSQP ($\min x^{\top}\Sigma x$, $r^{\top}x\ge r_{\min}$, $\sum x_i=1$, $x\ge0$), cross-checked with HiGHS.
+
+\begin{icsoalg}{Algorithm 1. GA with restart and Hall of Fame (\texttt{POP\_GA\_DEAP.py}); $f(x)=x^{\top}\Sigma x+100\,v(x)$, $v$ = number of violated constraints.}
+  \item \algkw{procedure} \textsc{PopGA}($G=1000, N=300, K=10, E=2$):\ $P\leftarrow N$ random vectors in $[0,1]^n$;\ $\mathrm{HoF}\leftarrow\emptyset$
+  \item \quad \algkw{for} $g=1$ \algkw{to} $G$ \algkw{do}
+  \item \quad\quad \algkw{if} $g \bmod K=0$ \algkw{then} $P\leftarrow(N-E)$ new random vectors $+$ HoF;\ update HoF with the old $P$;\ draw $p_c,p_m,p_g$ again
+  \item \quad\quad $P\leftarrow$ one \texttt{eaSimple} generation (tournament, two-point crossover $p_c$, Gaussian mutation $p_m,p_g$);\ evaluate $f$;\ update HoF;\ record $\min f$
+  \item \quad \algkw{return} $\mathrm{HoF}[0]$ \algcmt{validated: fitness recomputed, constraints checked}
+\end{icsoalg}
+
+\section{Computational Experiments and Analysis of Results}
+
+\textbf{Reproduction.} Figure~\ref{fig:console} (left) is the real output of \texttt{main.py}: for each dataset it prints the exact optimum, the slide-style report of the seed-0 run (weights, sum of weights, return, risk, as in slide 51) and the 30-seed summary. The exact QP reproduces the reference optima of both files (risk 0.02241381 against the rounded 0.02241375, and 0.02263442 against 0.022634); HiGHS agrees to $10^{-16}$ and OSQP needs about 2~ms. The seed-0 GA run (275{,}080 evaluations, about 5~s) ends at risk 0.023465 on \texttt{rpop\_data\_1} (gap 4.69\%, weights 0.520, 0.290, 0.188) and 0.022905 on \texttt{rpop\_data\_2} (gap 1.20\%, weights 0.459, 0.000, 0.517): the return is met and the shape is right, but not the precision. The weights sum to 0.9978 and 0.9763: only $\sum x_i>1$ is penalized, so the GA may leave budget uninvested, whereas the QP is fully invested.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.50\linewidth]{../figures/console_pop.png}\hfill
+  \includegraphics[width=0.45\linewidth]{../figures/weights_ga_vs_qp.png}
+  \caption{Left: console output of \texttt{main.py} (rendered from the captured stdout; cf.\ slide 51). Right: weights of the exact QP and of the best of the 30 GA runs (restart fix).}
+  \label{fig:console}
+\end{figure}
+
+\textbf{GA versus exact QP.} Table~\ref{tab:ga} summarizes 30 seeds ($0,\dots,29$) for the slide GA and for the GA with the restart fix. All 120 runs return a feasible portfolio. The gap is the percentage excess of the risk over the exact optimum (time per run with 8 runs in parallel; single runs take 5--6~s; the QP, 2~ms). On \texttt{rpop\_data\_1} the mean gap is 3.8\% (slide) and 3.4\% (fix) and the best seed reaches 0.74\% and 0.64\%; \texttt{rpop\_data\_2} is easier (means 1.2\% and 1.3\%, best seeds 0.22\% and 0.38\%). The best weights (Figure~\ref{fig:console}, right) are close to the exact ones (L1 distance 0.04 and 0.02), but only 1 of 30 runs on \texttt{rpop\_data\_1} and 10--11 of 30 on \texttt{rpop\_data\_2} fall within 1\%. The restart fix has no visible effect: the differences (up to 0.4 points of mean gap; risk standard deviation about 0.0003 and 0.0001) change sign between datasets and are of the order of the seed noise.
+
+\begin{table}[H]
+\centering
+\caption{GA (30 seeds, 1000 generations, population 300) against the exact optimum. Risk = $x^{\top}\Sigma x$; Within 1\%: share of runs with gap $\le1$\%.}
+\label{tab:ga}
+\footnotesize
+\begin{tabular}{llrrrrrrr}
+\toprule
+\textbf{Dataset} & \textbf{GA} & \textbf{Exact risk} & \textbf{Mean risk} & \textbf{Gap best (\%)} & \textbf{Gap mean (\%)} & \textbf{Gap worst (\%)} & \textbf{Within 1\%} & \textbf{s/run} \\
+\midrule
+\texttt{rpop\_data\_1} & slide & 0.022414 & 0.023275 & 0.74 & 3.84 & 7.86 & 0.03 & 8.3 \\
+\texttt{rpop\_data\_1} & fix   & 0.022414 & 0.023180 & 0.64 & 3.42 & 5.69 & 0.03 & 8.4 \\
+\texttt{rpop\_data\_2} & slide & 0.022634 & 0.022902 & 0.22 & 1.18 & 2.33 & 0.37 & 8.4 \\
+\texttt{rpop\_data\_2} & fix   & 0.022634 & 0.022936 & 0.38 & 1.33 & 2.49 & 0.33 & 8.4 \\
+\midrule
+\textbf{Averages} & --- & --- & --- & \textbf{0.50} & \textbf{2.44} & \textbf{4.59} & \textbf{0.19} & \textbf{8.4} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.5\linewidth]{../figures/convergence.png}
+  \caption{Best feasible risk so far (mean of 30 seeds, band: min--max) for the slide GA and the restart fix; dotted: exact optimum (log-scaled generations).}
+  \label{fig:conv}
+\end{figure}
+
+\textbf{Convergence.} Figure~\ref{fig:conv} shows a fast descent in the first 100 generations and a slow tail: the mean curves are still above the optimum at generation 1000. We attribute the lack of precision to two features of the code, not to the encoding: a Gaussian step of $\sigma=0.2$ is coarse when the optimum must be located to about $10^{-3}$, and a restart every 10 generations keeps only two individuals. A GA pays off for the rich variants (cardinality, integer lots, uncertainty), not for this plain convex QP that OSQP solves in milliseconds.
+
+\section{Applications of Portfolio Optimization}
+
+\emph{Finance and asset allocation:} the original use is the selection of stocks, bonds or funds by an investor or a fund manager~\cite{markowitz1952}; practical variants add cardinality and quantity limits, and the mean--variance model has also been applied to defined-contribution pension schemes, hedging and long-term fixed-income investment~\cite{kizys2019,beasley2013}. \emph{Insurance and banking (asset--liability management, ALM):} assets are mapped to liabilities to maximize profit while limiting the risk of default; uncertainty in the cost and the risk of the mapping plan is handled with simulation-based heuristics~\cite{martin2026}, and a GA-simheuristic has been proposed for stochastic multi-period portfolios with liabilities~\cite{nieto2023}. \emph{Project portfolio selection:} a company chooses, under a budget, a set of projects with uncertain returns and a reliability constraint on the portfolio, solved with a GA-simheuristic~\cite{saiz2025}; the same structure serves for \emph{R\&D and IT portfolios}, where the weights become selections of indivisible projects. \emph{Energy:} the generation mix of a utility or a country can be treated as a portfolio of technologies whose expected cost (return) and cost volatility (risk) are traded off in the same way; this transfer is an analogy, not a result of this work.
+
+\section{Conclusions}
+
+We reproduced \texttt{POP\_GA\_DEAP.py}, fixed its restart bug and compared it with the exact QP. The GA is always feasible and finds the right structure of the portfolio, but with 275{,}000 evaluations and 5--8~s per run it ends on average 3.4\% (dataset 1) and 1.3\% (dataset 2) above the optimum, whereas OSQP finds it in about 2~ms; the fix is neutral. Its limitations are the coarse Gaussian mutation, the restarts that discard the population and the sum of weights being only bounded above; natural improvements are a repair that normalizes the weights and a local QP refinement of the best individual, in the spirit of~\cite{kizys2019}.
+
+\section{Course Feedback and Self-Assessment}
+
+% TODO(B): personal course feedback and self-assessed participation score (0-10) with justification
+\textit{[To be completed by Team Member B.]}
+
+\vspace{6\baselineskip}
+
+\begin{icsorefs}
+  \bibitem{markowitz1952} Markowitz, H. Portfolio selection. \textit{J.\ Finance} \textbf{1952}, \textit{7}(1), 77--91.
+  \bibitem{beasley2013} Beasley, J.E. Portfolio optimisation: Models and solution approaches. In \textit{INFORMS TutORials in Operations Research}; INFORMS, 2013; pp.\ 201--221.
+  \bibitem{fortin2012} Fortin, F.-A.; De Rainville, F.-M.; Gardner, M.-A.; Parizeau, M.; Gagn{\'e}, C. DEAP: Evolutionary algorithms made easy. \textit{J.\ Mach.\ Learn.\ Res.} \textbf{2012}, \textit{13}, 2171--2175.
+  \bibitem{stellato2020} Stellato, B.; Banjac, G.; Goulart, P.; Bemporad, A.; Boyd, S. OSQP: An operator splitting solver for quadratic programs. \textit{Math.\ Program.\ Comput.} \textbf{2020}, \textit{12}(4), 637--672.
+  \bibitem{kizys2019} Kizys, R.; Juan, A.A.; Sawik, B.; Calvet, L. A biased-randomized iterated local search algorithm for rich portfolio optimization. \textit{Appl.\ Sci.} \textbf{2019}, \textit{9}(17), 3509.
+  \bibitem{martin2026} Martin, X.A.; Li, Y.; Salas-Molina, F.; Juan, A.A. Solving the asset and liability management problem under uncertainty: A simheuristic multiobjective approach. \textit{RAIRO Oper.\ Res.} \textbf{2026}, \textit{60}, 363--381.
+  \bibitem{saiz2025} Saiz, M.; Lopez-Lopez, D.; Calvet, L.; Juan, A.A. A genetic algorithm simheuristic for solving the stochastic project portfolio selection problem with portfolio reliability constraints. \textit{Int.\ Trans.\ Oper.\ Res.} \textbf{2025}.
+  \bibitem{nieto2023} Nieto, A.; Serra, M.; Juan, A.A.; Bayliss, C. A GA-simheuristic for the stochastic and multi-period portfolio optimisation problem with liabilities. \textit{J.\ Simul.} \textbf{2023}, \textit{17}(5), 632--645.
+\end{icsorefs}
+
+\end{document}

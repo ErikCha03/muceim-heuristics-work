@@ -20,7 +20,7 @@
 | **Perfil** | Rutas y metaheurísticas: TSP, VRP, TOP y GA para rutas | Modelado, mochila y carteras, scheduling, simulación y revisión bibliográfica |
 | **Bloques** | **A1** TSP (11,5 pts) · **A2** VRP/TOP/BRA (14,5 pts) · **A3** GA Rutas + DEAP TOP (9,5 pts) | **B1** Mochila/Carteras/GA · **B2** Scheduling/Simulación/SimH · **B3** Bibliografía/LH/DEH/Agile |
 | **Nº de actividades** | **13** (+ 1 extensión Slide 51 + 1 paper resumen INFORMS = **15 papers PDF**) | **16** (al desdoblar `10 DEH` y `11 Agile`) |
-| **Estado programación + papers** | **15 / 15 papers PDF completados** (incluidos todos los opcionales de programación + tutorial INFORMS TS) | Pendiente (Compañero B) |
+| **Estado programación + papers** | **15 / 15 papers PDF completados** (incluidos todos los opcionales de programación + tutorial INFORMS TS) | **16 / 16 actividades con paper PDF** (B1, B2 y B3 completos; pendientes: feedback personal de Act. 25 y opcionales de vídeo/presentación) |
 
 ---
 
@@ -28,22 +28,22 @@
 
 | Código | Documento (Drive) | Actividades | Responsable | Carpeta / Estado | Slides MD |
 |--------|-------------------|-------------|-------------|------------------|-----------|
-| `01a` | Optimization Modeling 101 | Act. 1 (Diap. 69) | **Compañero B** (`B1`) | Pendiente B | [01a](slides-md/01a%20Optimization%20Modeling%20101.md) |
+| `01a` | Optimization Modeling 101 | Act. 1 (Diap. 69) | **Compañero B** (`B1`) | ✅ [`01a/portfolio-qp/`](01a/portfolio-qp/) | [01a](slides-md/01a%20Optimization%20Modeling%20101.md) |
 | `01b` | Metaheuristic Optimization | Act. 2 (Diap. 26) | **Compañero A** (`A1`) | ✅ [`01b/greedy-tsp/`](01b/greedy-tsp/) | [01b](slides-md/01b%20Metaheuristic%20Optimization.md) |
-| `01d` | Modern X-Heuristics | Act. 3 (Diap. 16) | **Compañero B** (`B3`) | Pendiente B | [01d](slides-md/01d%20Modern%20X-Heuristics.md) |
-| `02a` | Random Search | Act. 4 (Diap. 47) | **Compañero B** (`B1`) | Pendiente B | [02a](slides-md/02a%20Random%20Search.md) |
+| `01d` | Modern X-Heuristics | Act. 3 (Diap. 16) | **Compañero B** (`B3`) | ✅ [`01d/x-heuristics-review/`](01d/x-heuristics-review/) | [01d](slides-md/01d%20Modern%20X-Heuristics.md) |
+| `02a` | Random Search | Act. 4 (Diap. 47) | **Compañero B** (`B1`) | ✅ [`02a/knapsack-rs-greedy/`](02a/knapsack-rs-greedy/) | [02a](slides-md/02a%20Random%20Search.md) |
 | `02b` | VRP and CWS Heuristic | Act. 5 (Diap. 25) | **Compañero A** (`A2`) | ✅ [`02b/cws-vrp/`](02b/cws-vrp/) | [02b](slides-md/02b%20VRP%20and%20CWS%20Heuristic.md) |
-| `03a` | Biased-Randomized Algorithms | Act. 6 (20), Act. 7 (33), Act. 8 (63) | **A** (`A2`, `A1`) / **B** (`B3`) | ✅ [`03a/bra-analysis/`](03a/bra-analysis/) · ✅ [`03a/bra-tsp/`](03a/bra-tsp/) | [03a](slides-md/03a%20Biased-Randomized%20Algorithms.md) |
+| `03a` | Biased-Randomized Algorithms | Act. 6 (20), Act. 7 (33), Act. 8 (63) | **A** (`A2`, `A1`) / **B** (`B3`) | ✅ [`03a/bra-analysis/`](03a/bra-analysis/) · ✅ [`03a/bra-tsp/`](03a/bra-tsp/) · ✅ [`03a/bra-literature/`](03a/bra-literature/) | [03a](slides-md/03a%20Biased-Randomized%20Algorithms.md) |
 | `03c` | BRAs Selected Applications | Act. 9 (Diap. 28) | **Compañero A** (`A2`) | ✅ [`03c/bra-selected-app/`](03c/bra-selected-app/) | [03c](slides-md/03c%20BRAs%20Selected%20Applications.md) |
 | `04` | GRASP and PJS Heuristic TOP | Act. 10 (22), Act. 11 (34) | **Compañero A** (`A1`, `A2`) | ✅ [`04/grasp-tsp/`](04/grasp-tsp/) · ✅ [`04/pjs-top/`](04/pjs-top/) | [04](slides-md/04%20GRASP%20and%20PJS%20Heuristic%20TOP.md) |
-| `05` | ILS, TS and NEH Heuristic PFSP | Act. 12 (21), Act. 13 (37), Act. 14 (63) | **A** (`A1`) / **B** (`B2`) | ✅ [`05/ils-tsp/`](05/ils-tsp/) · ✅ [`05/ts-tsp/`](05/ts-tsp/) | [05](slides-md/05%20ILS,%20TS%20and%20NEH%20Heuristic%20PFSP.md) |
+| `05` | ILS, TS and NEH Heuristic PFSP | Act. 12 (21), Act. 13 (37), Act. 14 (63) | **A** (`A1`) / **B** (`B2`) | ✅ [`05/ils-tsp/`](05/ils-tsp/) · ✅ [`05/ts-tsp/`](05/ts-tsp/) · ✅ [`05/pfsp-neh/`](05/pfsp-neh/) | [05](slides-md/05%20ILS,%20TS%20and%20NEH%20Heuristic%20PFSP.md) |
 | `06` | Recent Applications of BRAs | Act. 15 (Diap. 40) | **Compañero A** (`A2`) | ✅ [`06/grasp-ils-bra/`](06/grasp-ils-bra/) | [06](slides-md/06%20Recent%20Applications%20of%20BRAs.md) |
-| `07` | Simulation Modeling 101 | Act. 16 (15), 17 (27), 18 (34), 19 (63) | **Compañero B** (`B2`) | Pendiente B | [07](slides-md/07%20Simulation%20Modeling%20101.md) |
-| `08` | Simheuristics Theory & Practice | Act. 20 (Diap. 67) | **Compañero B** (`B2`) | Pendiente B | [08](slides-md/08%20Simheuristics%20Theory%20&%20Practice.md) |
-| `09` | Learnheuristics | Act. 21 (Diap. 21) | **Compañero B** (`B3`) | Pendiente B | [09](slides-md/09%20Learnheuristics.md) |
-| `10` | Discrete-Event Heuristics | Act. 22a (Diap. 8) | **Compañero B** (`B3`) | Pendiente B | [10](slides-md/10%20Discrete-Event%20Heuristics.md) |
-| `11` | Agile Optimization | Act. 22b / Act. 29 (Diap. 16) | **Compañero B** (`B3`) | Pendiente B | [11](slides-md/11%20Agile%20Optimization.md) |
-| `12` | Genetic Algorithms I | Act. 23 (36), Act. 24 (45), Act. 25 (53) | **Compañero B** (`B1`) *(+ A feedback)* | Pendiente B (+ feedback A) | [12](slides-md/12%20Genetic%20Algorithms%20I.md) |
+| `07` | Simulation Modeling 101 | Act. 16 (15), 17 (27), 18 (34), 19 (63) | **Compañero B** (`B2`) | ✅ [`07/sim-intro-summary/`](07/sim-intro-summary/) · ✅ [`07/input-modeling/`](07/input-modeling/) · ✅ [`07/mcs-spreadsheet/`](07/mcs-spreadsheet/) · ✅ [`07/des-simulation/`](07/des-simulation/) | [07](slides-md/07%20Simulation%20Modeling%20101.md) |
+| `08` | Simheuristics Theory & Practice | Act. 20 (Diap. 67) | **Compañero B** (`B2`) | ✅ [`08/simheuristics/`](08/simheuristics/) | [08](slides-md/08%20Simheuristics%20Theory%20&%20Practice.md) |
+| `09` | Learnheuristics | Act. 21 (Diap. 21) | **Compañero B** (`B3`) | ✅ [`09/learnheuristics/`](09/learnheuristics/) | [09](slides-md/09%20Learnheuristics.md) |
+| `10` | Discrete-Event Heuristics | Act. 22a (Diap. 8) | **Compañero B** (`B3`) | ✅ [`10/deh/`](10/deh/) | [10](slides-md/10%20Discrete-Event%20Heuristics.md) |
+| `11` | Agile Optimization | Act. 22b / Act. 29 (Diap. 16) | **Compañero B** (`B3`) | ✅ [`11/agile-optimization/`](11/agile-optimization/) | [11](slides-md/11%20Agile%20Optimization.md) |
+| `12` | Genetic Algorithms I | Act. 23 (36), Act. 24 (45), Act. 25 (53) | **Compañero B** (`B1`) *(+ A feedback)* | ✅ [`12/ga-onemax/`](12/ga-onemax/) · ✅ [`12/ga-knapsack/`](12/ga-knapsack/) · ✅ [`12/ga-portfolio/`](12/ga-portfolio/) (+ feedback A y B pendiente) | [12](slides-md/12%20Genetic%20Algorithms%20I.md) |
 | `13` (`11/`) | Genetic Algorithms II | Act. 26 (27), Act. 27 (42), Act. 28 (51) | **Compañero A** (`A3`) | ✅ [`11/ga-tsp/`](11/ga-tsp/) · ✅ [`11/ga-vrp-deap/`](11/ga-vrp-deap/) · ✅ [`11/ga-cvrp-custom/`](11/ga-cvrp-custom/) · ✅ [`11/ga-top-deap/`](11/ga-top-deap/) | [13](slides-md/13%20Genetic%20Algorithms%20II.md) |
 
 ---
@@ -53,11 +53,11 @@
 ### `01a` — Optimization Modeling 101
 > Archivo: [01a Optimization Modeling 101.md](slides-md/01a%20Optimization%20Modeling%20101.md)
 
-- [ ] **Actividad 1 (Diap. 69) — Portfolio Optimization (QP)** · 👤 **Compañero B** (`B1`) · ⚖️ `3 pts`
-  - [ ] Explicar la versión básica del problema de optimización de carteras y su modelo de programación cuadrática (QP).
-  - [ ] Resolver las instancias `port1` a `port5` (OR-Library de Beasley) con un solver (Gurobi, Cplex, OSQP, HiGHS o SCIP) y justificar la elección.
-  - [ ] Reportar tiempos de cómputo y representar gráficamente la frontera eficiente sin restricciones y la generada con `portf1` a `portf5`.
-  - [ ] Redactar artículo tutorial de 3 páginas en PDF y entregar el código Python/Julia en fichero aparte.
+- [x] **Actividad 1 (Diap. 69) — Portfolio Optimization (QP)** · 👤 **Compañero B** (`B1`) · ⚖️ `3 pts`
+  - [x] Explicar la versión básica del problema de optimización de carteras y su modelo de programación cuadrática (QP).
+  - [x] Resolver las instancias `port1` a `port5` (OR-Library de Beasley) con un solver (Gurobi, Cplex, OSQP, HiGHS o SCIP) y justificar la elección.
+  - [x] Reportar tiempos de cómputo y representar gráficamente la frontera eficiente sin restricciones y la generada con `portf1` a `portf5`.
+  - [x] Redactar artículo tutorial de 3 páginas en PDF y entregar el código Python/Julia en fichero aparte.
 
 ---
 
@@ -74,19 +74,19 @@
 ### `01d` — Modern X-Heuristics
 > Archivo: [01d Modern X-Heuristics.md](slides-md/01d%20Modern%20X-Heuristics.md)
 
-- [ ] **Actividad 3 (Diap. 16) — Artículo sobre X-Heuristics** · 👤 **Compañero B** (`B3`) · ⚖️ `1,5 pts`
-  - [ ] Revisar las referencias: Juan et al. (2023, *Annals of Operations Research*) y la tesis doctoral de Martín Solano (2025).
-  - [ ] Redactar artículo tutorial de 3 páginas en PDF sobre el concepto de X-Heuristics y sus aplicaciones en distintos sectores.
+- [x] **Actividad 3 (Diap. 16) — Artículo sobre X-Heuristics** · 👤 **Compañero B** (`B3`) · ⚖️ `1,5 pts` · [`01d/x-heuristics-review/`](01d/x-heuristics-review/)
+  - [x] Revisar las referencias: Juan et al. (2023, *Annals of Operations Research*) y la tesis doctoral de Martín Solano (2025).
+  - [x] Redactar artículo tutorial de 3 páginas (taxonomía por característica del problema, aplicaciones por sector, *gaps* recalculados de Juan et al. 2023: simheurística `+5.98 %`, heurística/BRA/metaheurística `4.17`/`1.82`/`0.71 %`, conexión con el bloque B); [`paper.pdf`](01d/x-heuristics-review/report/paper.pdf).
 
 ---
 
 ### `02a` — Random Search
 > Archivo: [02a Random Search.md](slides-md/02a%20Random%20Search.md)
 
-- [ ] **Actividad 4 (Diap. 47) — Random Search & Greedy para Mochila (Pisinger)** · 👤 **Compañero B** (`B1`) · ⚖️ `2,5 pts`
-  - [ ] Implementar búsqueda aleatoria (*random search*) y heurística *greedy* para las instancias clásicas de baja dimensión de Pisinger (GitHub).
-  - [ ] Comparar los resultados obtenidos frente a las soluciones óptimas.
-  - [ ] Redactar artículo de 3 páginas en PDF y entregar el código Python/Julia en fichero aparte.
+- [x] **Actividad 4 (Diap. 47) — Random Search & Greedy para Mochila (Pisinger)** · 👤 **Compañero B** (`B1`) · ⚖️ `2,5 pts`
+  - [x] Implementar búsqueda aleatoria (*random search*) y heurística *greedy* para las instancias clásicas de baja dimensión de Pisinger (GitHub).
+  - [x] Comparar los resultados obtenidos frente a las soluciones óptimas.
+  - [x] Redactar artículo de 3 páginas en PDF y entregar el código Python/Julia en fichero aparte.
 
 ---
 
@@ -115,9 +115,9 @@
   - [x] *(Opcional 1)* Comparar el rendimiento de *greedy* y BRA en distintas instancias TSPLIB95 frente a las BKS y extraer conclusiones (marcado como *Optional Activity 1* en [`03a/bra-tsp/report/paper.pdf`](03a/bra-tsp/report/paper.pdf)).
   - [x] *(Opcional 2)* Transformar una heurística constructiva en BRA en otro problema de optimización: **0-1 Knapsack** (`03a/bra-tsp/src/bra_knapsack.py`, marcado como *Optional Activity 2* en el paper).
 
-- [ ] **Actividad 8 (Diap. 63) — Revisión bibliográfica de Biased Randomization** · 👤 **Compañero B** (`B3`) · ⚖️ `2 pts`
-  - [ ] Buscar en Google Scholar o Scopus artículos con `'biased randomization'` / `'biased randomisation'` y construir una tabla por área de aplicación.
-  - [ ] Elegir dos artículos de las diapositivas y preparar un resumen y una presentación de una diapositiva de cada uno.
+- [x] **Actividad 8 (Diap. 63) — Revisión bibliográfica de Biased Randomization** · 👤 **Compañero B** (`B3`) · ⚖️ `2 pts` · [`03a/bra-literature/`](03a/bra-literature/)
+  - [x] Buscar artículos con `'biased randomization'` / `'biased randomisation'` y construir una tabla por área de aplicación (Scopus/Scholar sin API abierta → **OpenAlex**, consulta reproducible del 27-dic-2026: 119 artículos con el término exacto; rutas de vehículos 50, *scheduling* 12, localización 8, TOP/drones 8).
+  - [x] Elegir dos artículos de las diapositivas y preparar un resumen y una presentación de una diapositiva de cada uno (González-Martín et al. 2012 RandSHARP y Juan et al. 2011 SR-GCWS-CS; [`paper.pdf`](03a/bra-literature/report/paper.pdf)).
 
 ---
 
@@ -164,10 +164,10 @@
   - [x] Ejecutar experimentos computacionales con 5 instancias TSPLIB95 y redactar paper ([`05/ts-tsp/report/paper.pdf`](05/ts-tsp/report/paper.pdf)).
   - [x] *(Opcional — vídeo YouTube INFORMS)* Resumen crítico del tutorial de INFORMS sobre Tabu Search por Manuel Laguna (`youtu.be/-k859txmZgI`, sin *Scatter Search*, min. 00:00–65:16) en paper propio de 3 páginas ([`05/ts-tsp/report/informs_ts_summary.pdf`](05/ts-tsp/report/informs_ts_summary.pdf)).
 
-- [ ] **Actividad 14 (Diap. 63) — Artículo de 3 páginas sobre PFSP** · 👤 **Compañero B** (`B2`) · ⚖️ `3,5 pts`
-  - [ ] Elegir y resolver uno de los artículos sobre PFSP de `selected papers` (Juan 2014, Ferrer 2016, Ferone 2019, Martins 2021 o Garrido 2026) y redactar artículo de 3 páginas.
-  - [ ] *(Opcional 1)* Mejorar el algoritmo usando conceptos de *biased randomization*.
-  - [ ] *(Opcional 2)* Acelerar el código con PyPy o Numba.
+- [x] **Actividad 14 (Diap. 63) — Artículo de 3 páginas sobre PFSP** · 👤 **Compañero B** (`B2`) · ⚖️ `3,5 pts` · [`05/pfsp-neh/`](05/pfsp-neh/)
+  - [x] Reproducir Juan et al. (2014) ILS-ESP frente a IG-D4T04 y RandIG en 90 instancias de Taillard (10 réplicas de `0,01·n·m` s): gaps BEST10/AVG10 `0,23 %`/`0,35 %` (artículo `0,27 %`/`0,44 %`), RandIG el mejor (`0,20 %`/`0,31 %`); [`paper.pdf`](05/pfsp-neh/report/paper.pdf).
+  - [x] *(Opcional 1)* *Biased randomization*: ablación con NEH determinista y agentes paralelos en 50×20 (`0,353 %` vs `0,386 %` con 30 agentes).
+  - [x] *(Opcional 2)* Numba: NEH `122–329×` más rápido que Python puro.
 
 ---
 
@@ -184,29 +184,29 @@
 ### `07` — Simulation Modeling 101
 > Archivo: [07 Simulation Modeling 101.md](slides-md/07%20Simulation%20Modeling%20101.md)
 
-- [ ] **Actividad 16 (Diap. 15) — Lectura y resumen de introducción a simulación** · 👤 **Compañero B** (`B2`) · ⚖️ `1 pt`
-  - [ ] Leer y resumir Raychaudhuri (2008) y White & Ingalls (2015).
+- [x] **Actividad 16 (Diap. 15) — Lectura y resumen de introducción a simulación** · 👤 **Compañero B** (`B2`) · ⚖️ `1 pt` · [`07/sim-intro-summary/`](07/sim-intro-summary/)
+  - [x] Leer y resumir Raychaudhuri (2008) y White & Ingalls (2015), con reproducción de sus ejemplos (AD `0,1763`/`0,1871` e IC de los dados `[6,8847; 7,0493]` exactos); [`paper.pdf`](07/sim-intro-summary/report/paper.pdf).
 
-- [ ] **Actividad 17 (Diap. 27) — Input Modeling y ajuste de distribuciones** · 👤 **Compañero B** (`B2`) · ⚖️ `2 pts`
-  - [ ] Leer y resumir Biller & Nelson (2002) y Law (2011).
-  - [ ] Generar 50 observaciones de 3 distribuciones, ajustarlas en Python y entregar informe con capturas.
+- [x] **Actividad 17 (Diap. 27) — Input Modeling y ajuste de distribuciones** · 👤 **Compañero B** (`B2`) · ⚖️ `2 pts` · [`07/input-modeling/`](07/input-modeling/)
+  - [x] Leer y resumir Biller & Nelson (2002) y Law (2011) (detectado error en Biller & Nelson: la pérdida con vida uniforme es `250 $`, no `3500 $`).
+  - [x] Generar 50 observaciones de 3 distribuciones en Excel (COM), ajustarlas en Python (6 candidatos, AIC, KS/AD con *p*-valores *bootstrap*) e informe con capturas; [`paper.pdf`](07/input-modeling/report/paper.pdf).
 
-- [ ] **Actividad 18 (Diap. 34) — Simulación Monte Carlo en hoja de cálculo (librería)** · 👤 **Compañero B** (`B2`) · ⚖️ `1,5 pts`
-  - [ ] Reconstruir el modelo de hoja de cálculo del pedido óptimo de libros y explicar fórmulas en informe corto.
+- [x] **Actividad 18 (Diap. 34) — Simulación Monte Carlo en hoja de cálculo (librería)** · 👤 **Compañero B** (`B2`) · ⚖️ `1,5 pts` · [`07/mcs-spreadsheet/`](07/mcs-spreadsheet/)
+  - [x] Reconstruir el modelo en Excel y explicar fórmulas (media `197,38 €`, IC `[177,03; 217,72]` con exacto `200 €`; Python reproduce cada réplica; óptimo `Q = 150`, `262,50 €`); [`paper.pdf`](07/mcs-spreadsheet/report/paper.pdf).
   - [ ] *(Opcional — vídeo YouTube)* Aplicar el truco de Excel del vídeo para múltiples réplicas y documentarlo con capturas.
 
-- [ ] **Actividad 19 (Diap. 63) — Simulación de Eventos Discretos (DES) + reproducción de artículo** · 👤 **Compañero B** (`B2`) · ⚖️ `3,5 pts`
-  - [ ] Desarrollar y documentar un ejemplo de DES con Simio, SimPy u otra herramienta.
-  - [ ] Reproducir resultados de uno de los artículos anteriores y redactar artículo de 3 páginas.
+- [x] **Actividad 19 (Diap. 63) — Simulación de Eventos Discretos (DES) + reproducción de artículo** · 👤 **Compañero B** (`B2`) · ⚖️ `3,5 pts` · [`07/des-simulation/`](07/des-simulation/)
+  - [x] Ejemplo DES en SimPy (*flow shop* con servidores paralelos y reentrada al mismo servidor), traza de eventos y Gantt.
+  - [x] Reproducir Juan et al. (2020, WSC) heurística de eventos discretos: medias `1345,8`/`1329,7`/`2341,8`/`2261,7` frente a `1392,7`/`1372,0`/`2397,3`/`2265,5`; [`paper.pdf`](07/des-simulation/report/paper.pdf).
 
 ---
 
 ### `08` — Simheuristics Theory & Practice
 > Archivo: [08 Simheuristics Theory & Practice.md](slides-md/08%20Simheuristics%20Theory%20&%20Practice.md)
 
-- [ ] **Actividad 20 (Diap. 67) — Simheurísticas: lecturas + implementación + artículo** · 👤 **Compañero B** (`B2`) · ⚖️ `4 pts`
-  - [ ] Leer dos artículos sobre simheurísticas, escribir resumen breve de cada uno y puntuarlos (0–10).
-  - [ ] Implementar en Python/Julia un algoritmo para uno de los artículos, comparar resultados y redactar artículo de 3 páginas.
+- [x] **Actividad 20 (Diap. 67) — Simheurísticas: lecturas + implementación + artículo** · 👤 **Compañero B** (`B2`) · ⚖️ `4 pts` · [`08/simheuristics/`](08/simheuristics/)
+  - [x] Leer dos artículos sobre simheurísticas y puntuarlos: Juan et al. (2022) tutorial `8,5/10`; Castaneda et al. (2022) PFSP difuso-estocástico `7/10`.
+  - [x] Implementar la simheurística (escenario estocástico de Castaneda et al.) en 30 instancias de Taillard: reducción del makespan esperado `0,28 %` (artículo `0,20 %`), mejor en 78/90 ejecuciones; supervivencia de ta002 reproducida; [`paper.pdf`](08/simheuristics/report/paper.pdf).
   - [ ] *(Opcional)* Presentar el trabajo en clase.
 
 ---
@@ -214,44 +214,44 @@
 ### `09` — Learnheuristics *(actualizado a Drive 2026–27)*
 > Archivo: [09 Learnheuristics.md](slides-md/09%20Learnheuristics.md)
 
-- [ ] **Actividad 21 (Diap. 21) — Learnheuristics (código + paper 3 págs.)** · 👤 **Compañero B** (`B3`)
-  - [ ] Leer al menos un artículo sobre *learnheuristics*, resumirlo y puntuarlo (0–10).
-  - [ ] Preparar código en Python o Julia reproduciendo los experimentos del artículo (u otro elegido) y redactar un artículo de 3 páginas.
+- [x] **Actividad 21 (Diap. 21) — Learnheuristics (código + paper 3 págs.)** · 👤 **Compañero B** (`B3`) · [`09/learnheuristics/`](09/learnheuristics/)
+  - [x] Leer, resumir y puntuar Tobar-Fernández et al. (2026, sim-learnheuristic para el TOP estocástico contextual): `7.5/10`.
+  - [x] Reproducir sus experimentos (12 instancias × 5 contextos, MH / SH / SLH): `214.7` / `216.8` / `242.9`, SLH el mejor en las 12 instancias (+`12.4 %` sobre SH); [`paper.pdf`](09/learnheuristics/report/paper.pdf).
 
 ---
 
 ### `10` — Discrete-Event Heuristics *(desdoblado en Drive 2026–27)*
 > Archivo: [10 Discrete-Event Heuristics.md](slides-md/10%20Discrete-Event%20Heuristics.md)
 
-- [ ] **Actividad 22a (Diap. 8) — Discrete-Event Heuristics (código + paper 3 págs.)** · 👤 **Compañero B** (`B3`)
-  - [ ] Leer al menos un artículo sobre DEH, resumirlo y puntuarlo (0–10).
-  - [ ] Preparar código en Python o Julia reproduciendo los experimentos del artículo y redactar un artículo de 3 páginas.
+- [x] **Actividad 22a (Diap. 8) — Discrete-Event Heuristics (código + paper 3 págs.)** · 👤 **Compañero B** (`B3`) · [`10/deh/`](10/deh/)
+  - [x] Leer, resumir y puntuar Martin et al. (2024, BR-DEH autoadaptativo para el RCPSP): `8/10`.
+  - [x] Reproducir sus experimentos en PSPLIB (1560 instancias, 8 semillas): BEST `0.06`/`11.37`/`34.06 %` en j30/j60/j120 (artículo `0.01`/`10.91`/`32.55 %`) + ablación; [`paper.pdf`](10/deh/report/paper.pdf).
 
 ---
 
 ### `11` — Agile Optimization *(Actividad 29 — desdoblado en Drive 2026–27)*
 > Archivo: [11 Agile Optimization.md](slides-md/11%20Agile%20Optimization.md)
 
-- [ ] **Actividad 22b / Act. 29 (Diap. 16) — Agile Optimization (código + paper 3 págs.)** · 👤 **Compañero B** (`B3`)
-  - [ ] Leer al menos un artículo sobre Agile Optimization, resumirlo y puntuarlo (0–10).
-  - [ ] Preparar código en Python o Julia reproduciendo los experimentos del artículo y redactar un artículo de 3 páginas.
+- [x] **Actividad 22b / Act. 29 (Diap. 16) — Agile Optimization (código + paper 3 págs.)** · 👤 **Compañero B** (`B3`) · [`11/agile-optimization/`](11/agile-optimization/)
+  - [x] Leer, resumir y puntuar Neroni et al. (2025, algoritmo ágil para el MS-TOP): `7/10`.
+  - [x] Reproducir su Tabla 1 (28 instancias): Heur/RTMeta/IntMeta `897.0`/`1003.5`/`1051.8` (artículo `990.6`/`1043.9`/`1090.3`), conjunto vs separado `+19.5 %` (artículo `+19.9 %`); la referencia separada del artículo usa el `T_max` relajado; [`paper.pdf`](11/agile-optimization/report/paper.pdf).
 
 ---
 
 ### `12` (antiguo `10`) — Genetic Algorithms I *(actualizado a Drive 2026–27)*
 > Archivo: [12 Genetic Algorithms I.md](slides-md/12%20Genetic%20Algorithms%20I.md)
 
-- [ ] **Actividad 23 (Diap. 36) — GA para One-Max** · 👤 **Compañero B** (`B1`) · ⚖️ `2 pts`
-  - [ ] Reproducir el código del GA para One-Max con capturas y explicaciones en un informe corto.
-  - [ ] Realizar *fine tuning* de parámetros, reportar mejores valores y redactar **artículo de 3 páginas**.
+- [x] **Actividad 23 (Diap. 36) — GA para One-Max** · 👤 **Compañero B** (`B1`) · ⚖️ `2 pts` · [`12/ga-onemax/`](12/ga-onemax/)
+  - [x] Reproducir el código del GA para One-Max (`src/onemax_ga.py`, `src/onemax_deap.py`) con capturas reales (`figures/console_onemax.png`) y explicaciones en el informe.
+  - [x] Realizar *fine tuning* de parámetros (éxito 0,00 → 1,00 en 100 bits; `N=100`, `pc=0,6`, `pm=0,3`, `indpb=0,02`, `k=50`), reportar mejores valores y redactar **artículo de 3 páginas** ([`12/ga-onemax/report/paper.pdf`](12/ga-onemax/report/paper.pdf)).
 
-- [ ] **Actividad 24 (Diap. 45) — GA para la Mochila 0-1 (`Knapsack_GA.py`)** · 👤 **Compañero B** (`B1`) · ⚖️ `1,5 pts`
-  - [ ] Reproducir `Knapsack_GA.py` con capturas y explicaciones en un informe corto.
-  - [ ] Buscar ejemplos de aplicaciones del problema de la mochila en distintos campos y redactar **artículo de 3 páginas** *(ya no figura como opcional en Drive 2026–27)*.
+- [x] **Actividad 24 (Diap. 45) — GA para la Mochila 0-1 (`Knapsack_GA.py`)** · 👤 **Compañero B** (`B1`) · ⚖️ `1,5 pts` · [`12/ga-knapsack/`](12/ga-knapsack/)
+  - [x] Reproducir `Knapsack_GA.py` con capturas reales (`figures/console_knapsack.png`) y explicaciones; óptimo del turista `1030` verificado por DP exacta (`shared/algorithms/knapsack/exact.py`).
+  - [x] Buscar ejemplos de aplicaciones del problema de la mochila en distintos campos y redactar **artículo de 3 páginas** ([`12/ga-knapsack/report/paper.pdf`](12/ga-knapsack/report/paper.pdf)).
 
 - [ ] **Actividad 25 (Diap. 53) — GA con DEAP para Carteras (`POP_GA_DEAP.py`) + Feedback obligatorio** · 👤 **Compañero B** (`B1`) *(+ **Compañero A** en feedback)* · ⚖️ `1,5 pts`
-  - [ ] Reproducir `POP_GA_DEAP.py` con capturas y explicaciones en un informe corto.
-  - [ ] Buscar aplicaciones de optimización de carteras en distintos campos y redactar **artículo de 3 páginas** *(ya no figura como opcional en Drive 2026–27)*.
+  - [x] Reproducir `POP_GA_DEAP.py` con capturas reales (`figures/console_pop.png`) y explicaciones; comparación con el QP exacto (OSQP) en `rpop_data_1`/`rpop_data_2` (`12/ga-portfolio/`).
+  - [x] Buscar aplicaciones de optimización de carteras en distintos campos y redactar **artículo de 3 páginas** ([`12/ga-portfolio/report/paper.pdf`](12/ga-portfolio/report/paper.pdf)) *(ya no figura como opcional en Drive 2026–27)*.
   - [ ] **[PENDING — OBLIGATORIO (`Mandatory!!`)]** — **Compañero A:** escribir feedback breve del curso y autoevaluación de participación en clase (0–10) justificada.
   - [ ] **[PENDING — OBLIGATORIO (`Mandatory!!`)]** — **Compañero B:** escribir feedback breve del curso y autoevaluación de participación en clase (0–10) justificada.
 
