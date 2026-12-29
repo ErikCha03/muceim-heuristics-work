@@ -27,16 +27,13 @@
 \urlstyle{tt}
 \setlength{\emergencystretch}{3em}
 
-% Color palette (MDPI Algorithms / ICSO-UPV academic style)
-\definecolor{icsoblue}{HTML}{1B365D}
-\definecolor{icsoaccent}{HTML}{2B6CB0}
-\definecolor{icsogray}{HTML}{475569}
-\definecolor{rulegray}{HTML}{CBD5E1}
-\definecolor{codebg}{HTML}{F8FAFC}
-\definecolor{codekw}{HTML}{1B365D}
-\definecolor{codecmt}{HTML}{64748B}
-\definecolor{codestr}{HTML}{0F766E}
-\definecolor{codenum}{HTML}{94A3B8}
+% Monochrome black & neutral gray academic palette (strict MDPI Algorithms style)
+\definecolor{icsoblack}{HTML}{000000}
+\definecolor{icsogray}{HTML}{4A4A4A}
+\definecolor{rulegray}{HTML}{CCCCCC}
+\definecolor{codebg}{HTML}{F7F7F7}
+\definecolor{codecmt}{HTML}{595959}
+\definecolor{codenum}{HTML}{7A7A7A}
 
 % Configurable lead author (default: Borja Albert Gramaje; override with \seticsoauthor{Erik Chao})
 \newcommand{\icsoauthor}{Borja Albert Gramaje}
@@ -47,15 +44,15 @@
 \newcommand{\code}[1]{{\small\ttfamily #1}}
 
 % Clean section headings matching MDPI style
-\titleformat{\section}{\normalfont\fontsize{10.5}{12.5}\selectfont\bfseries\color{icsoblue}}{\thesection.}{0.45em}{}
-\titleformat{\subsection}{\normalfont\fontsize{9.6}{11.4}\selectfont\itshape\bfseries\color{black}}{\thesubsection.}{0.45em}{}
+\titleformat{\section}{\normalfont\fontsize{10.5}{12.5}\selectfont\bfseries\color{icsoblack}}{\thesection.}{0.45em}{}
+\titleformat{\subsection}{\normalfont\fontsize{9.6}{11.4}\selectfont\itshape\bfseries\color{icsoblack}}{\thesubsection.}{0.45em}{}
 \titlespacing*{\section}{0pt}{7.5pt plus 2pt minus 1.5pt}{2.5pt plus 1pt}
 \titlespacing*{\subsection}{0pt}{5.5pt plus 1pt minus 1pt}{2pt plus 0.5pt}
 
 % Captions matching MDPI Algorithms
-\captionsetup{font=footnotesize,labelfont={bf,color=icsoblue},skip=3.5pt}
+\captionsetup{font=footnotesize,labelfont={bf,color=icsoblack},skip=3.5pt}
 \captionsetup[table]{position=top}
-\captionsetup[lstlisting]{position=top,font=footnotesize,labelfont={bf,color=icsoblue},skip=3pt}
+\captionsetup[lstlisting]{position=top,font=footnotesize,labelfont={bf,color=icsoblack},skip=3pt}
 \renewcommand{\lstlistingname}{Listing}
 
 % Running headers and footers
@@ -71,8 +68,8 @@
 \fancypagestyle{firstpage}{
   \fancyhf{}
   \renewcommand{\headrulewidth}{0.7pt}
-  \renewcommand{\headrule}{\hbox to\headwidth{\color{icsoblue}\leaders\hrule height \headrulewidth\hfill}}
-  \fancyhead[L]{\footnotesize\bfseries\color{icsoblue} ICSO-UPV Course Paper Series \normalfont\color{icsogray} --- Heuristic Algorithms in Transport and Finance}
+  \renewcommand{\headrule}{\hbox to\headwidth{\color{icsoblack}\leaders\hrule height \headrulewidth\hfill}}
+  \fancyhead[L]{\footnotesize\bfseries\color{icsoblack} ICSO-UPV Course Paper Series \normalfont\color{icsogray} --- Heuristic Algorithms in Transport and Finance}
   \fancyhead[R]{\footnotesize\color{icsogray} 1 of \pageref{LastPage}}
   \fancyfoot[L]{\scriptsize\color{icsogray}\itshape MUCEIM (UPV) --- Team: \icsoteam}
   \fancyfoot[R]{\scriptsize\color{icsogray} December 2026}
@@ -97,7 +94,7 @@
   \noindent{\footnotesize\textsuperscript{1} Master's Degree in MUCEIM, Universitat Polit\`ecnica de Val\`encia (UPV), Alcoy / Valencia, Spain\par}
   \noindent{\footnotesize\textsuperscript{*} Course: \textit{Metaheuristic Optimization} (Prof.\ Dr.\ Angel A.\ Juan). Team: \icsoteam.\par}
   \vspace{4.5pt}
-  \noindent\textcolor{icsoblue}{\rule{\linewidth}{0.6pt}}\par
+  \noindent\textcolor{icsoblack}{\rule{\linewidth}{0.6pt}}\par
   \vspace{3pt}
   \noindent{\small\textbf{Abstract:} #3\par}
   \vspace{2.5pt}
@@ -111,9 +108,9 @@
 \newenvironment{icsoalg}[1]{%
   \begin{figure}[H]
   \footnotesize
-  \noindent\textcolor{icsoblue}{\rule{\linewidth}{0.9pt}}\par
+  \noindent\textcolor{icsoblack}{\rule{\linewidth}{0.9pt}}\par
   \vspace{1.5pt}
-  \noindent{\color{icsoblue}\textbf{#1}}\par
+  \noindent{\color{icsoblack}\textbf{#1}}\par
   \vspace{1pt}
   \noindent\textcolor{rulegray}{\rule{\linewidth}{0.4pt}}\par
   \vspace{1.5pt}
@@ -121,23 +118,23 @@
 }{%
   \end{enumerate}
   \vspace{1pt}
-  \noindent\textcolor{icsoblue}{\rule{\linewidth}{0.8pt}}
+  \noindent\textcolor{icsoblack}{\rule{\linewidth}{0.8pt}}
   \end{figure}
 }
 
-\newcommand{\algkw}[1]{\textbf{\color{icsoblue}#1}}
+\newcommand{\algkw}[1]{\textbf{\color{icsoblack}#1}}
 \newcommand{\algfn}[1]{\textsc{#1}}
 \newcommand{\algcmt}[1]{\hfill{\color{codecmt}$\triangleright$ \textit{#1}}}
 
 % Styled Python code listing environment for "Our Implementation" sections
 \lstdefinestyle{icsopython}{
   language=Python,
-  basicstyle=\ttfamily\fontsize{7.4}{8.8}\selectfont,
-  keywordstyle=\bfseries\color{codekw},
+  basicstyle=\ttfamily\fontsize{7.4}{8.8}\selectfont\color{icsoblack},
+  keywordstyle=\bfseries\color{icsoblack},
   commentstyle=\itshape\color{codecmt},
-  stringstyle=\color{codestr},
+  stringstyle=\color{icsoblack},
   backgroundcolor=\color{codebg},
-  rulecolor=\color{icsoblue},
+  rulecolor=\color{icsoblack},
   frame=tb,
   framerule=0.6pt,
   framesep=3pt,
@@ -167,7 +164,7 @@
 
 % Compact numbered bibliography matching MDPI
 \newenvironment{icsorefs}{%
-  \renewcommand{\refname}{\normalsize\bfseries\color{icsoblue} References}%
+  \renewcommand{\refname}{\normalsize\bfseries\color{icsoblack} References}%
   \footnotesize
   \begin{thebibliography}{15}
   \setlength{\itemsep}{0.8pt}
