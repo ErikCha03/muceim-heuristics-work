@@ -6,18 +6,18 @@
 \icsoheader
   {Activity 26 --- DEAP Genetic Algorithm for TSP}
   {Elitist Genetic Algorithms with DEAP for the Traveling Salesman Problem: Fine-Tuning and Multi-Seed Parallel Scaling}
-  {Genetic Algorithms (GAs) are population-based evolutionary metaheuristics well suited to permutation optimization problems such as the Traveling Salesman Problem (TSP) when paired with order-preserving operators and elitism. Using the DEAP evolutionary framework, this paper implements a permutation-based GA combining an elitist generational loop (\texttt{ea\_simple\_with\_elitism}), Ordered Crossover (\texttt{cxOrdered}), index-shuffle mutation (\texttt{mutShuffleIndexes}), and tournament selection. Three controlled experiments on \texttt{bayg29} (BKS = 1,610) and \texttt{berlin52} (BKS = 7,542) evaluate: (i) plain \texttt{eaSimple} versus elitist evolution, (ii) multi-seed hyperparameter fine-tuning, and (iii) simulated parallel multi-seed scaling. Elitism alone reduces the \texttt{bayg29} optimality gap from 9.75\% to 2.73\%, fine-tuning lowers it further to 0.75\% (1,622), and executing $\ge 2$ independent seeds in parallel reaches the exact global optimum (1,610, 0.00\% gap) in 0.92~s wall-clock time.}
+  {Genetic Algorithms (GAs) are population-based evolutionary metaheuristics. With order-preserving operators and elitism, they suit permutation optimization problems such as the Traveling Salesman Problem (TSP). We implement a permutation-based GA in the DEAP evolutionary framework. It combines an elitist generational loop (\texttt{ea\_simple\_with\_elitism}), Ordered Crossover (\texttt{cxOrdered}), index-shuffle mutation (\texttt{mutShuffleIndexes}), and tournament selection. Three controlled experiments on \texttt{bayg29} (BKS = 1,610) and \texttt{berlin52} (BKS = 7,542) evaluate (i) plain \texttt{eaSimple} versus elitist evolution, (ii) multi-seed hyperparameter fine-tuning, and (iii) simulated parallel multi-seed scaling. Elitism alone reduces the \texttt{bayg29} optimality gap from 9.75\% to 2.73\%, and fine-tuning lowers it further to 0.75\% (1,622). Running $\ge 2$ independent seeds in parallel reaches the exact global optimum (1,610, 0.00\% gap) in 0.92~s of wall-clock time.}
   {genetic algorithms; DEAP; elitism; traveling salesman problem; hyperparameter fine-tuning; parallel multi-seed}
 
 \section{Introduction}
 
-Evolutionary algorithms navigate rugged combinatorial landscapes by evolving a population of candidate solutions through selection, recombination, and mutation~\cite{goldberg1989,wirsansky2020}. For permutation-encoded problems such as the Traveling Salesman Problem (TSP), standard one-point or two-point crossover creates invalid tours with duplicated or omitted cities, requiring specialized permutation operators such as Ordered Crossover (OX)~\cite{gendreau2010}. Moreover, plain generational replacement (\texttt{eaSimple}) risks discarding the incumbent best tour through disruptive variation. Introducing \emph{elitism} resolves this defect by deterministically copying Hall-of-Fame individuals into each subsequent generation.
+Evolutionary algorithms search rugged combinatorial landscapes by evolving a population of candidate solutions through selection, recombination, and mutation~\cite{goldberg1989,wirsansky2020}. On permutation-encoded problems such as the Traveling Salesman Problem (TSP), standard one-point or two-point crossover creates invalid tours with duplicated or omitted cities. Specialized permutation operators such as Ordered Crossover (OX) are therefore required~\cite{gendreau2010}. Plain generational replacement (\texttt{eaSimple}) can also discard the incumbent best tour through disruptive variation. \emph{Elitism} removes this defect by deterministically copying Hall-of-Fame individuals into each new generation.
 
-This paper formalizes our elitist DEAP GA for the TSP, presents our implementation and evolutionary loop, and quantifies the gains from elitism, hyperparameter calibration, and parallel multi-seed execution.
+Below we formalize an elitist DEAP GA for the TSP and describe its implementation and evolutionary loop. The experiments then measure the gains from elitism, hyperparameter calibration, and parallel multi-seed execution.
 
 \section{Problem Formulation and Evolutionary Architecture}
 
-Each individual encodes a permutation $\pi \in S_n$ of city indices $\{0, \dots, n-1\}$ minimizing closed-tour distance $Z(\pi)$. Selection uses tournament selection (\texttt{selTournament}) of size $k \in \{2, 3\}$ to draw $P - H$ parents, where $P$ is population size and $H$ is Hall-of-Fame capacity. Recombination applies Ordered Crossover (\texttt{cxOrdered}, probability $p_c \in [0.85, 0.95]$), preserving relative sub-tours without violating permutation feasibility, while mutation applies index shuffling (\texttt{mutShuffleIndexes}, probability $p_m \in [0.10, 0.25]$, per-gene swap rate $\text{indpb} \in [0.04, 0.05]$). Finally, the $H$ Hall-of-Fame elites are cloned unmodified into each new generation (Algorithm~1).
+Each individual encodes a permutation $\pi \in S_n$ of city indices $\{0, \dots, n-1\}$, and the objective minimizes the closed-tour distance $Z(\pi)$. Tournament selection (\texttt{selTournament}) of size $k \in \{2, 3\}$ draws $P - H$ parents, where $P$ is the population size and $H$ is the Hall-of-Fame capacity. Recombination uses Ordered Crossover (\texttt{cxOrdered}, probability $p_c \in [0.85, 0.95]$), which preserves relative sub-tours and keeps the permutation feasible. Mutation uses index shuffling (\texttt{mutShuffleIndexes}, probability $p_m \in [0.10, 0.25]$, per-gene swap rate $\text{indpb} \in [0.04, 0.05]$). The $H$ Hall-of-Fame elites are then cloned unmodified into each new generation (Algorithm~1).
 
 \begin{icsoalg}{Algorithm 1. Elitist Genetic Algorithm (\texttt{ea\_simple\_with\_elitism}) for the TSP.}
   \item \algkw{procedure} \algfn{ElitistGA-TSP}($\text{instance}, P, G, p_c, p_m, k, H$)
@@ -34,7 +34,7 @@ Each individual encodes a permutation $\pi \in S_n$ of city indices $\{0, \dots,
 
 \section{Our Implementation}
 
-Our \texttt{DEAPTSPSolver} encapsulates DEAP toolbox registration, deterministic seeding across Python's \texttt{random} and NumPy RNGs, and an immutable \texttt{GATSPConfig} parameter record. Crucially, we extract \texttt{ea\_simple\_with\_elitism} as a reusable generational driver shared across our DEAP routing solvers, reserving exactly \texttt{len(halloffame.items)} slots before calling \texttt{algorithms.varAnd} so population size stays invariant while guaranteeing monotonic incumbent convergence. Listing~1 presents this elitist generational step.
+Our \texttt{DEAPTSPSolver} wraps the DEAP toolbox registration, deterministic seeding of Python's \texttt{random} and NumPy RNGs, and an immutable \texttt{GATSPConfig} parameter record. We extract \texttt{ea\_simple\_with\_elitism} as a reusable generational driver shared by our DEAP routing solvers. Before calling \texttt{algorithms.varAnd}, it reserves exactly \texttt{len(halloffame.items)} slots. The population size therefore stays constant, and the incumbent converges monotonically. Listing~1 shows this elitist generational step.
 
 \begin{icsocode}[caption={Reusable elitist generational loop \texttt{ea\_simple\_with\_elitism} built on DEAP.}]
 def ea_simple_with_elitism(population, toolbox, cxpb, mutpb, ngen, stats=None, halloffame=None):
@@ -55,7 +55,7 @@ def ea_simple_with_elitism(population, toolbox, cxpb, mutpb, ngen, stats=None, h
 
 \section{Computational Experiments: Fine-Tuning and Multi-Seed Scaling}
 
-Five GA configurations were benchmarked on \texttt{bayg29} (BKS = 1,610) across three seeds ($\{11, 22, 33\}$), followed by a 12-seed parallel scaling experiment using the best tuned settings and a generalization check on \texttt{berlin52} (BKS = 7,542). Table~\ref{tab:ga_tsp} and Figures~\ref{fig:ga_tsp_conv}--\ref{fig:ga_tsp_scale} report all results.
+Five GA configurations were benchmarked on \texttt{bayg29} (BKS = 1,610) over three seeds ($\{11, 22, 33\}$). We then ran a 12-seed parallel scaling experiment with the best tuned settings and a generalization check on \texttt{berlin52} (BKS = 7,542). All results are in Table~\ref{tab:ga_tsp} and Figures~\ref{fig:ga_tsp_conv}--\ref{fig:ga_tsp_scale}.
 
 \begin{table}[H]
 \centering
@@ -89,27 +89,27 @@ Five GA configurations were benchmarked on \texttt{bayg29} (BKS = 1,610) across 
 \end{tabular}
 \end{table}
 
-Preserving the top 10\% elites ($H = 15$) at identical population size and runtime (345~ms) cuts the \texttt{bayg29} gap from \textbf{9.75\% to 2.73\%} and eliminates upward fitness regressions (Figure~\ref{fig:ga_tsp_conv}, left). Expanding the population to $P = 300$, extending to 200 generations, raising mutation to $p_m = 0.15$, and maintaining tournament pressure ($k = 3, H = 30$) reduces the gap to \textbf{0.75\%} (mean 1,655.0). On \texttt{berlin52}, the same pure GA reaches 8,133 (7.84\% gap in 1.40~s), confirming that pure evolutionary search without memetic 2-opt loses ground to trajectory metaheuristics for $n \ge 50$. Finally, executing just \textbf{2 independent seeds in parallel} hits the exact global optimum (\textbf{1,610, 0.00\% gap}) with flat parallel wall-clock latency ($\approx 923$--$934$~ms vs.\ 11.06~s sequential for 12 seeds, Figure~\ref{fig:ga_tsp_scale}).
+Keeping the top 10\% elites ($H = 15$) at the same population size and runtime (345~ms) cuts the \texttt{bayg29} gap from \textbf{9.75\% to 2.73\%} and removes upward fitness regressions (Figure~\ref{fig:ga_tsp_conv}, left). We then expand the population to $P = 300$, extend the run to 200 generations, raise mutation to $p_m = 0.15$, and keep the tournament pressure ($k = 3, H = 30$). The gap falls to \textbf{0.75\%}, with a mean of 1,655.0. On \texttt{berlin52}, the same pure GA reaches 8,133 (7.84\% gap in 1.40~s). This confirms that pure evolutionary search without memetic 2-opt loses ground to trajectory metaheuristics for $n \ge 50$. With just \textbf{2 independent seeds in parallel}, the GA hits the exact global optimum (\textbf{1,610, 0.00\% gap}). Parallel wall-clock latency stays flat at $\approx 923$--$934$~ms, against 11.06~s sequentially for 12 seeds (Figure~\ref{fig:ga_tsp_scale}).
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.47\linewidth]{../figures/ga_tsp_convergence_bayg29.png}
   \hfill
   \includegraphics[width=0.44\linewidth]{../figures/tour_bayg29_ga.png}
-  \caption{Left: min and mean fitness convergence on \texttt{bayg29} (no elitism vs.\ elitism vs.\ tuned). Right: near-optimal tour found on \texttt{bayg29} (cost 1,622; exact optimum 1,610 reached in 2-seed parallel run).}
+  \caption{Left: convergence of min and mean fitness on \texttt{bayg29} without elitism, with elitism, and after tuning. Right: near-optimal tour found on \texttt{bayg29} (cost 1,622). The exact optimum 1,610 was reached in a 2-seed parallel run.}
   \label{fig:ga_tsp_conv}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.58\linewidth]{../figures/multiseed_scaling.png}
-  \caption{Multi-seed scaling on \texttt{bayg29}: best tour cost, sequential runtime, and simulated parallel wall-clock time across $R \in [1, 12]$ seeds.}
+  \caption{Multi-seed scaling on \texttt{bayg29} over $R \in [1, 12]$ seeds: best tour cost, sequential runtime, and simulated parallel wall-clock time.}
   \label{fig:ga_tsp_scale}
 \end{figure}
 
 \section{Conclusions}
 
-Elitism and hyperparameter calibration dramatically strengthen DEAP Genetic Algorithms for the TSP, lowering the \texttt{bayg29} gap from 9.75\% to 0.75\% in single runs and recovering the exact 1,610 optimum under 1~s via parallel multi-seed execution. Incorporating local 2-opt polishing (memetic evolution) is the natural next step for scaling to larger TSPLIB95 benchmarks.
+Elitism and hyperparameter calibration substantially improve DEAP Genetic Algorithms for the TSP. The \texttt{bayg29} gap drops from 9.75\% to 0.75\% in single runs, and parallel multi-seed execution recovers the exact 1,610 optimum in under 1~s. Adding local 2-opt polishing, as in memetic evolution, is the natural next step for scaling to larger TSPLIB95 benchmarks.
 
 \begin{icsorefs}
   \bibitem{goldberg1989} Goldberg, D.E. \textit{Genetic Algorithms in Search, Optimization, and Machine Learning}; Addison-Wesley: Reading, MA, USA, 1989.

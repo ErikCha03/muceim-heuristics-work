@@ -6,12 +6,12 @@
 \icsoheader
   {Activity 27 --- DEAP GA for VRP (incl.\ Optional Lagrange CVRP Extension)}
   {Elitist Genetic Algorithms in DEAP for Balanced Multi-Vehicle Routing and Lagrange-Penalized Capacitated VRP}
-  {Extending single-tour TSP Genetic Algorithms to multi-vehicle routing requires chromosome encodings that partition customers across vehicles while remaining compatible with DEAP's permutation operators. First, we reproduce and fine-tune the separator-token elitist DEAP GA for the uncapacitated min-max Multi-Vehicle Routing Problem (m-VRP) on \texttt{bayg29} ($m = 3$, depot~$12$), where tuning cuts the longest route from 762.0 (mean 808.7) to 705.0 (mean 733.3, $-9.3\%$) and total distance from 2,251.0 to 2,008.0 ($-10.8\%$). Second, fulfilling the optional Capacitated VRP (CVRP) extension using the exact mechanism recommended in class, we implement separator-encoded DEAP evolution with a \textbf{Lagrange multiplier capacity penalty} ($\lambda \sum_k \max(0, \text{load}(R_k) - Q)$) and propose an enhancement combining \textbf{15\% BR-CWS warm-start seeding, capacity repair, and intra-route 2-opt polishing}. Across four CVRPLIB benchmarks, pure Lagrange DEAP yields an 11.66\% mean gap (confirming the convergence challenge of soft-penalty GAs), whereas our enhanced Lagrange+Seeding+2-opt solver slashes the mean gap to \textbf{2.73\%} in 1.40~s---beating deterministic Clarke \& Wright (4.74\%) on all four instances.}
+  {Extending single-tour TSP Genetic Algorithms to multi-vehicle routing requires a chromosome encoding that partitions customers across vehicles and remains compatible with DEAP's permutation operators. We reproduce and fine-tune the separator-token elitist DEAP GA for the uncapacitated min-max Multi-Vehicle Routing Problem (m-VRP) on \texttt{bayg29} ($m = 3$, depot~$12$). Tuning cuts the longest route from 762.0 (mean 808.7) to 705.0 (mean 733.3, $-9.3\%$) and the total distance from 2,251.0 to 2,008.0 ($-10.8\%$). For the optional Capacitated VRP (CVRP) extension, we use the exact mechanism recommended in class: separator-encoded DEAP evolution with a \textbf{Lagrange multiplier capacity penalty} ($\lambda \sum_k \max(0, \text{load}(R_k) - Q)$). We also propose an enhancement that combines \textbf{15\% BR-CWS warm-start seeding, capacity repair, and intra-route 2-opt polishing}. On four CVRPLIB benchmarks, pure Lagrange DEAP yields an 11.66\% mean gap, which confirms how hard convergence is for soft-penalty GAs. Our enhanced Lagrange+Seeding+2-opt solver reduces the mean gap to \textbf{2.73\%} in 1.40~s and beats deterministic Clarke \& Wright (4.74\%) on all four instances.}
   {multi-vehicle routing problem; CVRP; genetic algorithms; DEAP; Lagrange penalty; BR-CWS seeding; optional activity}
 
 \section{Introduction and Problem Formulation}
 
-Balanced multi-vehicle routing (min-max m-VRP) minimizes the longest route duration across $m$ vehicles departing and returning to depot~$d$~\cite{wirsansky2020,caceres2014}. On \texttt{bayg29} ($n = 29, d = 12, m = 3$), appending $m - 1$ virtual separator indices ($\ge n$) creates permutations of length $L = n + m - 1$ directly compatible with DEAP's \texttt{cxOrdered} and \texttt{mutShuffleIndexes}~\cite{fortin2012}. Algorithm~1 formalizes decoding and min-max fitness evaluation $F(\pi) = \max_k \text{dist}(R_k) + 0.01\sum_k \text{dist}(R_k)$.
+Balanced multi-vehicle routing (min-max m-VRP) minimizes the longest route duration over $m$ vehicles that depart from and return to depot~$d$~\cite{wirsansky2020,caceres2014}. On \texttt{bayg29} ($n = 29, d = 12, m = 3$), we append $m - 1$ virtual separator indices ($\ge n$). The resulting permutations of length $L = n + m - 1$ work directly with DEAP's \texttt{cxOrdered} and \texttt{mutShuffleIndexes}~\cite{fortin2012}. Algorithm~1 formalizes the decoding and the min-max fitness evaluation $F(\pi) = \max_k \text{dist}(R_k) + 0.01\sum_k \text{dist}(R_k)$.
 
 \begin{icsoalg}{Algorithm 1. Separator-Encoded Elitist DEAP Decoder for Balanced m-VRP and Lagrange CVRP.}
   \item \algkw{procedure} \algfn{DecodeAndEvaluate}($\pi, n, d, D, Q, \lambda$)
@@ -29,7 +29,7 @@ Balanced multi-vehicle routing (min-max m-VRP) minimizes the longest route durat
 
 \section{Baseline Implementation and Fine-Tuning on Balanced m-VRP}
 
-Our baseline \texttt{DEAPVRPSolver} pairs separator decoding (Listing~1) with \texttt{ea\_simple\_with\_elitism} over four hyperparameter profiles (3 seeds each, Table~\ref{tab:vrp_deap} and Figure~\ref{fig:vrp_deap_conv}). Raising population/generations alone ($k = 2$) reduces mean max-distance by only 2.1\% (808.7 $\rightarrow$ 791.7), whereas increasing tournament pressure ($k = 3$) alongside $p_m = 0.25$ drops best max-route from \textbf{762.0 to 705.0} ($-7.5\%$), mean max-route from \textbf{808.7 to 733.3} ($-9.3\%$), and total distance from \textbf{2,251.0 to 2,008.0} ($-10.8\%$). Over-mutation ($p_m = 0.30, p_c = 0.85$) degrades balance back to 789.7.
+Our baseline \texttt{DEAPVRPSolver} combines separator decoding (Listing~1) with \texttt{ea\_simple\_with\_elitism}. We test four hyperparameter profiles with 3 seeds each (Table~\ref{tab:vrp_deap} and Figure~\ref{fig:vrp_deap_conv}). Raising only the population and generations ($k = 2$) reduces the mean max-distance by just 2.1\% (808.7 $\rightarrow$ 791.7). Increasing tournament pressure ($k = 3$) together with $p_m = 0.25$ lowers the best max-route from \textbf{762.0 to 705.0} ($-7.5\%$), the mean max-route from \textbf{808.7 to 733.3} ($-9.3\%$), and the total distance from \textbf{2,251.0 to 2,008.0} ($-10.8\%$). Too much mutation ($p_m = 0.30, p_c = 0.85$) worsens the balance again to 789.7.
 
 \begin{icsocode}[caption={Baseline separator-token decoder for m-VRP and Lagrange capacity evaluator for CVRP.}]
 def evaluate_lagrange_cvrp(instance: CVRPInstance, chrom: list[int], lam: float) -> tuple[float, float, float]:
@@ -70,18 +70,18 @@ def evaluate_lagrange_cvrp(instance: CVRPInstance, chrom: list[int], lam: float)
   \includegraphics[width=0.48\linewidth]{../figures/ga_vrp_convergence.png}
   \hfill
   \includegraphics[width=0.43\linewidth]{../figures/routes_bayg29_mvrp.png}
-  \caption{Left: min/mean fitness convergence of \texttt{base\_slides} vs.\ \texttt{tuned\_pop350\_tourn3} on \texttt{bayg29}. Right: balanced 3-vehicle plan (max route 705.0, total 2,008.0).}
+  \caption{Left: convergence of min and mean fitness for \texttt{base\_slides} and \texttt{tuned\_pop350\_tourn3} on \texttt{bayg29}. Right: balanced 3-vehicle plan (max route 705.0, total 2,008.0).}
   \label{fig:vrp_deap_conv}
 \end{figure}
 
 \section{Optional Activity: Lagrange-Penalized CVRP and Our Proposed Enhancement}
 
 \subsection{Baseline Lagrange-Multiplier CVRP vs.\ Proposed BR-CWS Seeding + Repair + 2-Opt}
-Following the soft-constraint Lagrange approach for capacitated DEAP evolution, \texttt{DEAPCVRPSolver} preserves separator chromosomes and penalizes overloaded routes by $\lambda = 120$ per unit of excess demand (Listing~1). As expected for constrained evolutionary search, pure Lagrange evolution from random permutations finds 100\% feasible routes across all four CVRPLIB instances yet converges slowly (11.66\% mean gap). Our proposed enhancement---strictly reusing course heuristics---seeds 15\% of generation~0 with separator-encoded geometric BR-CWS solutions ($\beta = 0.30$), applies capacity-splitting repair if needed, and polishes the top~5 Hall-of-Fame elites with open-path intra-route 2-opt (Table~\ref{tab:cvrp_deap_opt} and Figure~\ref{fig:vrp_deap}).
+Following the soft-constraint Lagrange approach for capacitated DEAP evolution, \texttt{DEAPCVRPSolver} keeps the separator chromosomes and penalizes overloaded routes by $\lambda = 120$ per unit of excess demand (Listing~1). Pure Lagrange evolution from random permutations finds 100\% feasible routes on all four CVRPLIB instances. As expected for constrained evolutionary search, it converges slowly, with an 11.66\% mean gap. Our proposed enhancement reuses only course heuristics. It seeds 15\% of generation~0 with separator-encoded geometric BR-CWS solutions ($\beta = 0.30$), applies capacity-splitting repair if needed, and polishes the top~5 Hall-of-Fame elites with open-path intra-route 2-opt (Table~\ref{tab:cvrp_deap_opt} and Figure~\ref{fig:vrp_deap}).
 
 \begin{table}[H]
 \centering
-\caption{Optional Activity: Deterministic CWS vs.\ Baseline Lagrange DEAP vs.\ Proposed Enhanced Lagrange DEAP (BR-CWS Seed + 2-opt).}
+\caption{Optional Activity: Deterministic CWS, baseline Lagrange DEAP, and the proposed enhanced Lagrange DEAP (BR-CWS Seed + 2-opt).}
 \label{tab:cvrp_deap_opt}
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
@@ -104,13 +104,13 @@ Following the soft-constraint Lagrange approach for capacitated DEAP evolution, 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.45\linewidth]{../figures/cvrp_deap_A-n32-k5.png}
-  \caption{Optional Activity: 5-vehicle capacity-feasible CVRP plan on \texttt{A-n32-k5} from our Enhanced Lagrange DEAP solver (cost 801.37, 2.22\% gap vs.\ 7.61\% CWS and 19.81\% unseeded Lagrange).}
+  \caption{Optional Activity: 5-vehicle capacity-feasible CVRP plan on \texttt{A-n32-k5} from our Enhanced Lagrange DEAP solver. Its cost is 801.37, a 2.22\% gap, against 7.61\% for CWS and 19.81\% for unseeded Lagrange.}
   \label{fig:vrp_deap}
 \end{figure}
 
 \section{Conclusions}
 
-Fine-tuning separator-encoded DEAP evolution improves balanced m-VRP max-route distance by 9.3\% and total distance by 10.8\%. On the optional CVRP extension, pure Lagrange-penalty evolution validates the difficulty of enforcing tight capacities from random permutations (11.66\% gap), while our BR-CWS seeding plus intra-route 2-opt enhancement slashes the mean gap to \textbf{2.73\%} in 1.40~s, outperforming deterministic CWS on all four CVRPLIB benchmarks.
+Fine-tuning separator-encoded DEAP evolution improves the balanced m-VRP max-route distance by 9.3\% and the total distance by 10.8\%. In the optional CVRP extension, pure Lagrange-penalty evolution shows how difficult it is to enforce tight capacities from random permutations (11.66\% gap). Adding BR-CWS seeding and intra-route 2-opt brings the mean gap down to \textbf{2.73\%} in 1.40~s and outperforms deterministic CWS on all four CVRPLIB benchmarks.
 
 \begin{icsorefs}
   \bibitem{wirsansky2020} Wirsansky, E. \textit{Hands-On Genetic Algorithms with Python}; Packt Publishing: Birmingham, UK, 2020.
